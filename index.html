@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>カイア島 - 一緒に遊ぼう</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#8fd3ff;touch-action:none;font-family:-apple-system,"Hiragino Sans",sans-serif;-webkit-user-select:none;user-select:none}
+canvas{display:block}
+.pill{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:8px;background:#fffd;border-radius:20px;padding:6px 14px;font-weight:bold;font-size:14px}
+.b{position:fixed;border:0;border-radius:50%;color:#fff;font-weight:bold;box-shadow:0 4px 0 #0003;font-size:15px}
+#act{right:calc(env(safe-area-inset-right,0px) + 18px);bottom:calc(env(safe-area-inset-bottom,0px) + 28px);width:96px;height:96px;background:#ff6fa5;font-size:14px;line-height:1.2}
+#jmp{right:calc(env(safe-area-inset-right,0px) + 124px);bottom:calc(env(safe-area-inset-bottom,0px) + 44px);width:64px;height:64px;background:#59b8ff}
+#emo{right:calc(env(safe-area-inset-right,0px) + 18px);bottom:calc(env(safe-area-inset-bottom,0px) + 136px);width:48px;height:48px;background:#ffb347;font-size:22px}
+.tb{top:calc(env(safe-area-inset-top,0px) + 8px);width:44px;height:44px;font-size:21px}
+#menu{right:8px;background:#ffb347}#mis{right:58px;background:#7be07b}#net{right:108px;background:#59b8ff}
+#chatbtn{left:112px;top:calc(env(safe-area-inset-top,0px) + 56px);width:40px;height:40px;background:#ff6fa5;font-size:18px}
+#mm{position:fixed;left:8px;top:calc(env(safe-area-inset-top,0px) + 50px);width:96px;height:96px;border-radius:50%;background:#fffa;border:3px solid #fff;pointer-events:none}
+#chatlog{position:fixed;left:8px;top:calc(env(safe-area-inset-top,0px) + 154px);width:58vw;max-width:340px;pointer-events:none;font-size:13px}
+.cl{background:#0007;color:#fff;border-radius:8px;padding:2px 8px;margin-top:2px;width:fit-content;max-width:100%;transition:opacity .6s;word-break:break-all}
+#chatbar{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top,0px));background:#000b;padding:8px;display:none;z-index:5}
+#chatbar .r{display:flex;gap:6px}#ci{flex:1;font-size:16px;padding:8px;border-radius:10px;border:0;min-width:0}
+#chatbar button{border:0;border-radius:10px;padding:8px 12px;font-weight:bold;background:#ff6fa5;color:#fff}
+#cst{margin-top:6px;display:flex;flex-wrap:wrap;gap:4px}#cst button{background:#fff;color:#333;font-weight:normal;padding:6px 9px}
+#jr,#jk{position:fixed;border-radius:50%;pointer-events:none;display:none}
+#jr{width:110px;height:110px;margin:-55px 0 0 -55px;border:4px solid #fff9}
+#jk{width:46px;height:46px;margin:-23px 0 0 -23px;background:#fffb}
+#toast{position:fixed;top:26%;left:50%;transform:translateX(-50%);background:#000a;color:#fff;padding:10px 18px;border-radius:14px;font-weight:bold;opacity:0;transition:opacity .25s;pointer-events:none;text-align:center;white-space:pre-line;z-index:6}
+#panel{position:fixed;inset:0;background:#0007;display:none;align-items:center;justify-content:center;z-index:7}
+#box{background:#fff;border-radius:18px;padding:16px;width:min(88vw,350px);max-height:82vh;overflow:auto}
+#box h3{margin:8px 0 6px;font-size:15px}
+.sw{display:inline-block;width:38px;height:38px;border-radius:50%;margin:3px;border:3px solid #fff;box-shadow:0 0 0 1px #aaa}
+.sw.on{box-shadow:0 0 0 3px #333}
+.hb{margin:3px;padding:8px 10px;border-radius:12px;border:2px solid #ddd;background:#fff;font-size:16px}
+.hb.on{border-color:#ff6fa5;background:#ffe3ef}
+.x{width:100%;margin-top:10px;padding:11px;border:0;border-radius:12px;background:#59b8ff;color:#fff;font-weight:bold;font-size:16px}
+.x.g{background:#ff6fa5}.x.o{background:#7be07b}.x.y{background:#ffb347}
+.row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #eee;font-size:14px}
+.row button{border:0;border-radius:10px;padding:6px 10px;background:#ff6fa5;color:#fff;font-weight:bold}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.keys button{padding:16px 0;border:0;border-radius:10px;background:#59b8ff;color:#fff;font-weight:bold;font-size:16px}
+#nm{width:100%;box-sizing:border-box;font-size:16px;padding:8px;border:2px solid #ddd;border-radius:10px}
+</style></head><body>
+<div class="pill" id="hud"></div>
+<canvas id="mm" width="192" height="192"></canvas>
+<button class="b tb" id="menu">👗</button><button class="b tb" id="mis">📋</button><button class="b tb" id="net">🌐</button>
+<button class="b" id="chatbtn">💬</button>
+<div id="chatlog"></div>
+<div id="chatbar"><div class="r"><input id="ci" maxlength="30" placeholder="メッセージ(30もじまで)" autocomplete="off"><button id="cs">送信</button><button id="cx" style="background:#888">✕</button></div><div id="cst"></div></div>
+<button class="b" id="emo">👋</button><button class="b" id="jmp">ジャンプ</button><button class="b" id="act">ジャンプ</button>
+<div id="jr"></div><div id="jk"></div><div id="toast"></div>
+<div id="panel"><div id="box"></div></div>
+<script>
+// 画面が真っ青のときの原因表示(エラー内容を赤い枠で出す)
+(function(){function show(t){let d=document.getElementById('errbox');if(!d){d=document.createElement('div');d.id='errbox';d.style.cssText='position:fixed;left:0;right:0;bottom:0;max-height:45%;overflow:auto;background:#b00020;color:#fff;font:12px/1.4 monospace;padding:8px;z-index:99;white-space:pre-wrap;user-select:text;-webkit-user-select:text';document.body.appendChild(d)}d.textContent+=t+'\n'}
+addEventListener('error',function(e){const t=e.target;if(t&&t.src){show('読み込み失敗: '+t.src)}else show('エラー: '+e.message+' ('+(e.lineno||'?')+':'+(e.colno||'?')+')')},true);
+addEventListener('unhandledrejection',function(e){show('Promise: '+(e.reason&&e.reason.message||e.reason))});
+addEventListener('load',function(){if(typeof THREE==='undefined')show('Three.js が 読み込めていません(CDNがブロックされている可能性)');
+ try{const c=document.createElement('canvas');if(!(c.getContext('webgl2')||c.getContext('webgl')))show('WebGLが使えません(ブラウザ/端末の設定を確認)')}catch(x){show('WebGL確認エラー: '+x.message)}})})();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+if(typeof THREE==='undefined'){document.body.innerHTML='<p style="padding:20px">Three.jsを読み込めませんでした。ネット接続を確認してください。</p>';throw 0}
+const R=new THREE.WebGLRenderer({antialias:true});
+R.setPixelRatio(Math.min(devicePixelRatio||1,1.75));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+document.body.prepend(R.domElement);
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(60,1,.1,260);
+scene.background=new THREE.Color(0x8fd3ff);scene.fog=new THREE.Fog(0x8fd3ff,50,150);
+function rs(){R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
+addEventListener('resize',rs);rs();
+const hemi=new THREE.HemisphereLight(0xffffff,0x4a7a3a,.8),sun=new THREE.DirectionalLight(0xfff2cc,.9);
+sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);const sc=sun.shadow.camera;sc.left=sc.bottom=-32;sc.right=sc.top=32;sc.far=140;
+scene.add(hemi,sun,sun.target);
+const M=(c,e)=>new THREE.MeshLambertMaterial({color:c,emissive:e||0});
+function mk(geo,mat,x,y,z,cast=true){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=cast;m.receiveShadow=true;return m}
+const day0=()=>new Date().toDateString();
+let S={coins:0,color:'#ff6fa5',hat:'',hats:[''],fish:{},bug:{},m:{},cl:{},day:day0(),hearts:0,name:'',pet:'',pets:[],trophy:0};
+try{Object.assign(S,JSON.parse(localStorage.getItem('kaia')||'{}'))}catch(e){}
+const sv=()=>{try{localStorage.setItem('kaia',JSON.stringify(S))}catch(e){}};
+const FT={pond:[['フナ','🐟',10,50],['コイ','🐠',20,25],['ナマズ','🐡',40,13],['ザリガニ','🦞',60,8],['ヌシ','🐊',300,4]],
+ sea:[['アジ','🐟',15,45],['タイ','🐠',40,25],['イカ','🦑',60,14],['ウミガメ','🐢',120,8],['サメ','🦈',250,6],['クジラ','🐋',600,2]]};
+const BUGS=[['チョウ',15,60],['テントウムシ',25,30],['カブトムシ',60,10]];
+const HATS=[['',0],['🎀',30],['🎩',80],['🎓',120],['👑',300]];
+const PETS={cat:{n:'猫',e:'🐱',c:0xffa94d,ear:1},dog:{n:'犬',e:'🐶',c:0xc08a5a,ear:2},rab:{n:'うさぎ',e:'🐰',c:0xf5f5f5,ear:3}};
+const COLS=['#ff6fa5','#59b8ff','#ffd23f','#7be07b','#b388ff','#ff8a3d','#f5f5f5','#444'];
+const LINES=['こんにちは!','あそぼ!','釣れた〜','かわいい!','ハートありがとう','ゲームパーティーいこ','👋','だれか障害物競走いく?','おなかすいた','ゾンビウイルスやろう!'];
+const MIS=[['fish',5,'魚を5回 つる'],['bug',2,'虫を2匹 捕まえる'],['party',1,'ゲームパーティーに 参加'],['top',1,'遊び場の てっぺんへ'],['heart',3,'ハートを3回 送る'],['quiz',1,'授業を 受ける'],['chat',1,'チャットを1回 する']];
+function dayReset(){if(S.day!=day0()){S.day=day0();S.m={};S.cl={};sv()}}
+function mis(k){dayReset();S.m[k]=(S.m[k]||0)+1;sv()}
+let seed=11;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const B=53;
+const inR=(x,z,r,p)=>x>r.x-p&&x<r.x+r.w+p&&z>r.z-p&&z<r.z+r.d+p;
+function block(o,r,p=0){if(inR(o.x,o.z,r,-p)){const d=[o.x-r.x+p,r.x+r.w-o.x+p,o.z-r.z+p,r.z+r.d-o.z+p],m=Math.min(...d);
+ if(m==d[0])o.x=r.x-p;else if(m==d[1])o.x=r.x+r.w+p;else if(m==d[2])o.z=r.z-p;else o.z=r.z+r.d+p}}
+const rects=[],boxes=[];
+// ===== 地形
+const cvs=document.createElement('canvas');cvs.width=cvs.height=64;{const x=cvs.getContext('2d');x.fillStyle='#7ec850';x.fillRect(0,0,64,64);x.fillStyle='#86cf55';x.fillRect(0,0,32,32);x.fillRect(32,32,32,32)}
+const gt=new THREE.CanvasTexture(cvs);gt.wrapS=gt.wrapT=THREE.RepeatWrapping;gt.repeat.set(55,55);gt.magFilter=THREE.NearestFilter;
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(110,110),new THREE.MeshLambertMaterial({map:gt}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+const sea=new THREE.Mesh(new THREE.PlaneGeometry(700,700),new THREE.MeshPhongMaterial({color:0x2a8fdc,shininess:80}));sea.rotation.x=-Math.PI/2;sea.position.y=-.4;scene.add(sea);
+scene.add(mk(new THREE.BoxGeometry(110,.04,11),M(0xf2e2a8),0,.02,49.5,false));
+scene.add(mk(new THREE.BoxGeometry(100,.03,3),M(0xe8d6a0),0,.025,0,false),mk(new THREE.BoxGeometry(3,.03,86),M(0xe8d6a0),0,.025,4,false));
+scene.add(mk(new THREE.CylinderGeometry(12,12,.06,40),M(0xd9d2c3),0,.04,0,false));
+scene.add(mk(new THREE.CylinderGeometry(2.8,3,.7,24),M(0xb8b0a0),0,.35,0),mk(new THREE.CylinderGeometry(2.4,2.4,.72,24),M(0x5bc0f0),0,.36,0,false),mk(new THREE.CylinderGeometry(.35,.45,3,10),M(0xb8b0a0),0,1.5,0),mk(new THREE.SphereGeometry(.7,12,10),M(0x9fe0ff),0,3.2,0));
+rects.push({x:-3,z:-3,w:6,d:6});
+const pond={x:20,z:-32,w:14,d:12};
+const water=new THREE.Mesh(new THREE.PlaneGeometry(pond.w,pond.d),new THREE.MeshPhongMaterial({color:0x3aa0e8,transparent:true,opacity:.9,shininess:90}));
+water.rotation.x=-Math.PI/2;water.position.set(pond.x+pond.w/2,.12,pond.z+pond.d/2);scene.add(water);
+[[0,-.4,pond.w+1.6,.8],[0,pond.d+.4,pond.w+1.6,.8]].forEach(([a,b,w,d])=>scene.add(mk(new THREE.BoxGeometry(w,.3,d),M(0xb8a888),pond.x+pond.w/2,.15,pond.z+b)));
+[-.4,pond.w+.4].forEach(a=>scene.add(mk(new THREE.BoxGeometry(.8,.3,pond.d),M(0xb8a888),pond.x+a,.15,pond.z+pond.d/2)));
+rects.push(pond);
+const pads=[];for(let i=0;i<5;i++){const p=mk(new THREE.CylinderGeometry(.6,.6,.05,12),M(0x3fae4a),pond.x+2+rnd()*(pond.w-4),.15,pond.z+2+rnd()*(pond.d-4),false);scene.add(p);pads.push(p)}
+[[14,-24],[16,-38]].forEach(([x,z],i)=>{const t=mk(new THREE.ConeGeometry(2.2,2.8,4),M(i?0xff8a3d:0x59b8ff),x,1.4,z);t.rotation.y=Math.PI/4;scene.add(t);rects.push({x:x-1.5,z:z-1.5,w:3,d:3})});
+scene.add(mk(new THREE.CylinderGeometry(.9,1.1,.5,10),M(0x555555),30,.25,-27,false),mk(new THREE.ConeGeometry(.5,1.2,6),M(0xff6a1a,0xff4400),30,1,-27,false));
+// ===== 建物
+function mkTag(name){
+ const c=document.createElement('canvas');c.width=256;c.height=128;const x=c.getContext('2d'),t=new THREE.CanvasTexture(c);
+ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true}));s.scale.set(3.2,1.6,1);s.renderOrder=10;
+ s.userData.set=(n,say)=>{if(s.userData.n===n&&s.userData.s===say)return;s.userData.n=n;s.userData.s=say;x.clearRect(0,0,256,128);x.textAlign='center';
+  if(say){x.font='bold 26px sans-serif';const w=Math.min(244,x.measureText(say).width+24);x.fillStyle='#fff';x.fillRect(128-w/2,8,w,40);x.fillStyle='#333';x.fillText(say,128,38)}
+  x.font='bold 24px sans-serif';x.lineWidth=5;x.strokeStyle='#0009';x.fillStyle='#fff';x.strokeText(n,128,92);x.fillText(n,128,92);t.needsUpdate=true};
+ s.userData.set(name,'');return s}
+const wm=M(0xbfe6ff,0xffe08a);
+function sign(label,x,y,z,sx=7){const t=mkTag(label);t.position.set(x,y,z);t.scale.set(sx,sx/2,1);scene.add(t)}
+function building(x,z,w,d,h,wall,roof,label){
+ const cx=x+w/2,cz=z+d/2;
+ scene.add(mk(new THREE.BoxGeometry(w,h,d),M(wall),cx,h/2,cz),mk(new THREE.BoxGeometry(w+1.2,.8,d+1.2),M(roof),cx,h+.4,cz),
+  mk(new THREE.BoxGeometry(2.2,3,.2),M(0x8a5a3b),cx,1.5,z+d+.05),mk(new THREE.BoxGeometry(2,1.6,.2),wm,x+w*.2,h*.6,z+d+.05,false),mk(new THREE.BoxGeometry(2,1.6,.2),wm,x+w*.8,h*.6,z+d+.05,false));
+ sign(label,cx,h+2.8,cz);rects.push({x,z,w,d})}
+building(18,-10,14,9,6,0xff9fc2,0x6a5acd,'ゲームセンター');
+building(-30,-26,16,12,6,0xffe2a0,0xc0392b,'学校');
+building(-32,12,12,9,5,0xc8a2ff,0xff6fa5,'ファッションセンター');
+building(26,20,10,9,5,0xfff0c8,0xe0605a,'マイハウス');
+building(-10,-12,6,4,3.5,0x7be0d0,0x2c8c80,'案内所');
+scene.add(mk(new THREE.BoxGeometry(3,1.4,2),M(0xffd23f),-16,.7,6),mk(new THREE.BoxGeometry(3.6,.2,2.6),M(0xe0605a),-16,1.9,6));rects.push({x:-17.5,z:5,w:3,d:2});
+sign('ホットドッグ',-16,3.6,6,5);
+const balloon=new THREE.Group();balloon.add(mk(new THREE.SphereGeometry(2.4,16,12),M(0xff4444),0,4.4,0),mk(new THREE.BoxGeometry(1.4,.9,1.4),M(0x8a5a3b),0,.7,0));
+[-.6,.6].forEach(o=>balloon.add(mk(new THREE.CylinderGeometry(.04,.04,2.6,4),M(0x333333),o,1.9,0,false)));
+balloon.position.set(12,0,-14);scene.add(balloon);sign('エアバルーン',12,8,-14,5);
+// 遊び場
+const PG={x:-5,z:36};
+scene.add(mk(new THREE.CylinderGeometry(.25,.25,13,8),M(0xb0b0b0),PG.x,6.5,PG.z),mk(new THREE.BoxGeometry(2.4,1.4,.1),M(0xff4466),PG.x+1.2,12.4,PG.z,false));
+for(let i=0;i<9;i++){const a=i*.9,x=PG.x+Math.cos(a)*5.2,z=PG.z+Math.sin(a)*5.2,h=1.2*(i+1);
+ scene.add(mk(new THREE.BoxGeometry(3,h,3),M(new THREE.Color().setHSL(i/9,.7,.6)),x,h/2,z));boxes.push({x:x-1.5,z:z-1.5,w:3,d:3,h})}
+sign('遊び場',PG.x,14.5,PG.z,6);
+// 野外ステージ
+const stage={x:-10,z:-39,w:12,d:6};
+scene.add(mk(new THREE.BoxGeometry(stage.w,.8,stage.d),M(0xc99a6b),stage.x+6,.4,stage.z+3),mk(new THREE.BoxGeometry(stage.w,5,.4),M(0x7a5ab8),stage.x+6,3,stage.z-.2),mk(new THREE.BoxGeometry(stage.w+1,.5,1),M(0xff6fa5),stage.x+6,5.6,stage.z+.1),
+ mk(new THREE.BoxGeometry(2.6,1,1.6),M(0x111111),stage.x+6,1.3,stage.z+3),mk(new THREE.BoxGeometry(2.4,.12,.5),M(0xffffff),stage.x+6,1.84,stage.z+3.6,false));
+boxes.push({x:stage.x,z:stage.z,w:stage.w,d:stage.d,h:.8});sign('野外ステージ',stage.x+6,8,stage.z+1,7);
+// スケートパーク
+scene.add(mk(new THREE.BoxGeometry(14,.05,14),M(0x9a9a9a),-40,.03,36,false));
+[[-44,33,3,.6],[-38,38,4,.8],[-42,41,3,.5],[-36,32,2,1.1]].forEach(([x,z,s,h])=>{scene.add(mk(new THREE.BoxGeometry(s,h,s),M(0xe0605a),x,h/2,z));boxes.push({x:x-s/2,z:z-s/2,w:s,d:s,h})});
+sign('ボード場',-40,4,29,5);
+// 駐車場
+scene.add(mk(new THREE.BoxGeometry(8,.05,10),M(0x555555),10,.03,26,false));sign('駐車場',10,5,31,5);
+const car={g:new THREE.Group(),x:10,z:26,h:Math.PI,v:0};
+car.g.add(mk(new THREE.BoxGeometry(2.2,.8,4),M(0xff4466),0,.8,0),mk(new THREE.BoxGeometry(1.8,.7,2),M(0xffc2d4),0,1.5,-.2),mk(new THREE.BoxGeometry(1.9,.5,.1),M(0x9fd8ff),0,1.5,.85,false));
+[[-1.1,1.3],[1.1,1.3],[-1.1,-1.3],[1.1,-1.3]].forEach(([x,z])=>{const w=mk(new THREE.CylinderGeometry(.45,.45,.35,10),M(0x222222),x,.45,z);w.rotation.z=Math.PI/2;car.g.add(w)});
+car.g.position.set(car.x,0,car.z);car.g.rotation.y=car.h;scene.add(car.g);
+// 障害物競走コース
+const C={z:-46,x0:-48,plat:[],bars:[]};
+(function(){let x=C.x0;C.plat.push({a:x,b:x+8,cp:1});x+=8;
+ for(let i=0;i<8;i++){x+=2.6;const big=i%4==3,len=big?7:3.5;C.plat.push({a:x,b:x+len,cp:big});if(big)C.bars.push({x:x+len/2,sp:(i%8==3?1:-1)*1.7,a:0,m:null});x+=len}
+ x+=2.6;C.plat.push({a:x,b:x+8,cp:1});C.fin=x+3;C.L=C.fin-C.x0})();
+C.plat.forEach((p,i)=>{const len=p.b-p.a;scene.add(mk(new THREE.BoxGeometry(len,2,5),M(p.cp?0xffd23f:(i%2?0xff9fc2:0x9fd8ff)),(p.a+p.b)/2,1,C.z));boxes.push({x:p.a,z:C.z-2.5,w:len,d:5,h:2})});
+C.bars.forEach(b=>{b.m=mk(new THREE.BoxGeometry(5,.5,.4),M(0xff4466),b.x,2.45,C.z);scene.add(b.m)});
+scene.add(mk(new THREE.BoxGeometry(.3,5,.3),M(0x333333),C.fin,4.5,C.z-2.4),mk(new THREE.BoxGeometry(.3,5,.3),M(0x333333),C.fin,4.5,C.z+2.4),mk(new THREE.BoxGeometry(.3,.8,5),M(0x111111),C.fin,6.9,C.z));
+sign('障害物競走',C.x0+4,6,C.z);
+const arena={x:-52,z:-12,w:18,d:18},AC0={x:arena.x+arena.w/2,z:arena.z+arena.d/2};
+scene.add(mk(new THREE.BoxGeometry(arena.w,.05,arena.d),M(0xffd1e8),AC0.x,.03,AC0.z,false));sign('ゲーム広場',AC0.x,3,arena.z-1,6);
+// 木
+const trees=[];
+while(trees.length<60){const x=(rnd()-.5)*104,z=(rnd()-.5)*96-3;if(rects.some(r=>inR(x,z,r,4))||inR(x,z,arena,4)||inR(x,z,stage,4)||inR(x,z,{x:-47,z:29,w:14,d:14},3)||Math.hypot(x,z)<14||Math.abs(z)<3||Math.abs(x)<3||(z<-42&&z>-51&&x>C.x0-4&&x<C.fin+4)||Math.hypot(x-PG.x,z-PG.z)<9||z>44||Math.hypot(x-12,z+14)<5||(Math.abs(x-10)<7&&Math.abs(z-26)<8)||inR(x,z,{x:38,z:-8,w:14,d:14},3)||inR(x,z,{x:24,z:29,w:14,d:8},1))continue;
+ const s=.8+rnd()*.7;trees.push({x,z});scene.add(mk(new THREE.CylinderGeometry(.3*s,.4*s,2*s,6),M(0x7a4e2d),x,s,z),mk(new THREE.ConeGeometry(1.8*s,3*s,7),M(0x3e9e43),x,3*s,z),mk(new THREE.ConeGeometry(1.3*s,2.4*s,7),M(0x4fb957),x,4.6*s,z))}
+{const a=new Float32Array(600);for(let i=0;i<200;i++){const u=Math.random()*6.28,v=Math.random()*1.4+.1,r=120;a[i*3]=Math.cos(u)*Math.cos(v)*r;a[i*3+1]=Math.sin(v)*r;a[i*3+2]=Math.sin(u)*Math.cos(v)*r}
+ var stars=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(a,3)),new THREE.PointsMaterial({color:0xffffff,size:2,sizeAttenuation:false,fog:false,transparent:true,depthWrite:false}));scene.add(stars)}
+scene.add(mk(new THREE.CylinderGeometry(7,7,.06,24),M(0xcfd8ff),44,.04,0,false));sign('無限の塔',44,6,-8,6);
+for(let i=0;i<6;i++)scene.add(mk(new THREE.BoxGeometry(1.7,.04,1.7),M(0xe8d6a0),26.8+i*1.9,.03,33.6,false));sign('デコ',31,3.5,36.8,4);
+// ===== キャラ
+function setHat(G,h){const hg=G.userData.hg;while(hg.children.length)hg.remove(hg.children[0]);
+ if(h=='🎀'){const m=M(0xff5fa0);[-.22,0,.22].forEach((x,i)=>hg.add(mk(new THREE.SphereGeometry(i==1?.1:.16,8,6),m,x,0,0)))}
+ if(h=='🎩'){hg.add(mk(new THREE.CylinderGeometry(.55,.55,.06,14),M(0x222222),0,0,0),mk(new THREE.CylinderGeometry(.3,.3,.5,14),M(0x222222),0,.28,0),mk(new THREE.CylinderGeometry(.31,.31,.1,14),M(0xcc2233),0,.1,0))}
+ if(h=='🎓'){hg.add(mk(new THREE.CylinderGeometry(.3,.3,.25,10),M(0x222222),0,.05,0),mk(new THREE.BoxGeometry(.95,.07,.95),M(0x222222),0,.22,0),mk(new THREE.SphereGeometry(.07,6,6),M(0xffd23f),.45,.12,.45))}
+ if(h=='👑'){const m=M(0xffd23f,0x553300);hg.add(mk(new THREE.CylinderGeometry(.36,.3,.28,5),m,0,.1,0));for(let i=0;i<5;i++){const a=i/5*6.28;hg.add(mk(new THREE.ConeGeometry(.08,.25,5),m,Math.cos(a)*.33,.36,Math.sin(a)*.33))}}}
+function mkChar(color,hat,name){
+ const G=new THREE.Group(),skin=M(0xffe0bd);
+ const body=mk(new THREE.CylinderGeometry(.34,.42,.9,14),M(color),0,.95,0),head=mk(new THREE.SphereGeometry(.4,16,12),skin,0,1.75,0);
+ const eg=new THREE.SphereGeometry(.05,8,6),em=M(0x222222);
+ const lg=new THREE.CylinderGeometry(.12,.12,.55,8);lg.translate(0,-.275,0);const ag=new THREE.CylinderGeometry(.09,.09,.6,8);ag.translate(0,-.3,0);
+ const l1=mk(lg,M(0x3a3a55),-.17,.55,0),l2=mk(lg,M(0x3a3a55),.17,.55,0),a1=mk(ag,skin,-.46,1.3,0),a2=mk(ag,skin,.46,1.3,0);
+ const hg=new THREE.Group();hg.position.y=2.1;const t=mkTag(name);t.position.y=2.9;
+ const deck=mk(new THREE.BoxGeometry(.6,.08,1.5),M(0xff4466),0,.06,0);deck.visible=false;
+ G.add(body,head,mk(eg,em,-.14,1.8,.36,false),mk(eg,em,.14,1.8,.36,false),l1,l2,a1,a2,hg,t,deck);
+ G.userData={body,l1,l2,a1,a2,hg,tag:t,name,deck,ph:0,amp:0};setHat(G,hat);scene.add(G);return G}
+function anim(G,mv,dt,fish){const u=G.userData;u.ph+=dt*11*mv;u.amp+=((mv?1:0)-u.amp)*Math.min(1,dt*10);
+ u.l1.rotation.x=Math.sin(u.ph)*.8*u.amp;u.l2.rotation.x=-u.l1.rotation.x;u.a1.rotation.x=-u.l1.rotation.x;u.a2.rotation.x=fish?-1.3:u.l1.rotation.x}
+function turn(G,t,dt){let d=t-G.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));G.rotation.y+=d*Math.min(1,dt*12)}
+function mkDoll(c){const g=new THREE.Group();g.add(mk(new THREE.CylinderGeometry(.35,.42,1,10),M(c),0,.7,0),mk(new THREE.SphereGeometry(.38,10,8),M(0xffe0bd),0,1.6,0));scene.add(g);return g}
+// ===== ペット
+function mkPet(k){const p=PETS[k],g=new THREE.Group(),m=M(p.c);
+ g.add(mk(new THREE.SphereGeometry(.38,10,8),m,0,.4,0),mk(new THREE.SphereGeometry(.26,10,8),m,0,.75,.28));
+ const eg=p.ear==3?new THREE.CylinderGeometry(.06,.08,.45,6):new THREE.ConeGeometry(.1,.25,4);
+ g.add(mk(eg,m,-.12,1.05,.28),mk(eg,m,.12,1.05,.28),mk(new THREE.SphereGeometry(.04,6,4),M(0x222222),-.09,.8,.5,false),mk(new THREE.SphereGeometry(.04,6,4),M(0x222222),.09,.8,.5,false));
+ scene.add(g);return g}
+function petFollow(o,pt,dt,ry){const tx=o.x-Math.sin(ry)*1.9,tz=o.z-Math.cos(ry)*1.9,k=Math.min(1,dt*3.2),dx=tx-pt.x,dz=tz-pt.z,mv=Math.hypot(dx,dz)>.4;
+ pt.x+=dx*k;pt.z+=dz*k;pt.g.position.set(pt.x,Math.abs(Math.sin(performance.now()/110))*(mv?.18:0)+(o.y||0)*.0,pt.z);if(mv)pt.g.rotation.y=Math.atan2(dx,dz)}
+// ===== 音
+let AC=null;
+function snd(f,d=.12,type='sine',v=.12,f2){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(t+d)}catch(e){}}
+const NOTES=[261.6,293.7,329.6,349.2,392,440,493.9,523.3];
+const sfx={coin:()=>snd(988,.12,'square',.06,1318),ok:()=>{snd(523,.12,'triangle',.1);setTimeout(()=>snd(784,.2,'triangle',.1),110)},ng:()=>snd(300,.3,'sawtooth',.07,120),jump:()=>snd(300,.1,'sine',.06,600)};
+// ===== 自分
+const P={x:0,z:8,y:0,vy:0,ry:0,g:mkChar(S.color,S.hat,S.name||'あなた'),say:'',sayT:0,pet:null,board:false};
+function setPet(k){if(P.pet){scene.remove(P.pet.g);P.pet=null}S.pet=k;if(k)P.pet={g:mkPet(k),x:P.x,z:P.z};sv()}
+if(S.pet)setPet(S.pet);
+const INT=[];
+function npc(name,x,z,hat,col,label,fn){const g=mkChar(col,hat,name);g.position.set(x,0,z);g.userData.tag.userData.set(name,'❗');INT.push({x,z,r:3.4,l:label,f:fn})}
+npc('ガイド',-6,-7,'🎀','#59b8ff','📋ミッション',()=>openMis());
+npc('ゲームの人',25,0.8,'🎩','#ff8a3d','🎮ゲームパーティー',()=>openGC());
+npc('先生',-22,-12.2,'🎓','#7be07b','📚授業',()=>startQuiz());
+npc('スタイリスト',-26,22.5,'🎀','#b388ff','👗着替え',()=>openDress());
+npc('ホットドッグ屋',-16,8.4,'🎩','#ffd23f','🌭買う',()=>openHot());
+npc('ペットや',-12,24,'🎀','#ff8a3d','🐱ペット',()=>openPet());
+npc('旅行会社',4,-9,'🎩','#444','🌐ルーム',()=>openRooms());
+INT.push({x:12,z:-12,r:3.4,l:'🎈乗る',f:()=>rideBalloon()},{x:31,z:30.8,r:2.8,l:'🏠パーティー',f:()=>homeParty()},{x:31,z:35.6,r:3,l:'🛋デコ',f:()=>openDeco()},{x:44,z:6.5,r:3.6,l:'🗼無限の塔',f:()=>startGame('tower',1)},
+ {x:stage.x+6,z:stage.z+d0(),r:3.6,l:'🎹ピアノ',f:()=>openPiano()},{x:-40,z:27.6,r:3.6,l:'🛹ボード',f:()=>toggleBoard()},
+ {x:10,z:22.2,r:4,l:'🚗乗る',f:()=>enterCar()});
+function d0(){return stage.d+2.4}
+const bots=['ミナ','ハル','Jun','Kai','ソラ','リン','Yuki','Leo'].map((n,i)=>({g:mkChar(COLS[i%8],HATS[i%5][0],n),x:(rnd()-.5)*22,z:(rnd()-.5)*22,tx:0,tz:0,w:0,st:0,say:'',mv:0}));
+const bugs=[];for(let i=0;i<7;i++){const m=mk(new THREE.SphereGeometry(.22,8,6),M(0xb8ff4a,0x88cc22),0,1,0,false);scene.add(m);bugs.push({m,x:6+rnd()*34,z:-44+rnd()*24,t:0,a:rnd()*6})}
+const coins=[];for(let i=0;i<20;i++){let x,z;do{x=(rnd()-.5)*100;z=(rnd()-.5)*90}while(rects.some(r=>inR(x,z,r,2))||inR(x,z,arena,0)||(z<-42&&z>-51)||Math.hypot(x-PG.x,z-PG.z)<8);
+ const m=mk(new THREE.CylinderGeometry(.5,.5,.12,14),M(0xffd23f,0x664400),x,1,z);m.rotation.x=Math.PI/2;scene.add(m);coins.push({m,x,z,t:0})}
+const bob=mk(new THREE.SphereGeometry(.22,10,8),M(0xff3333),0,.2,0);bob.visible=false;scene.add(bob);
+const lineG=new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(new Float32Array(6),3));
+const line=new THREE.Line(lineG,new THREE.LineBasicMaterial({color:0xffffff}));line.frustumCulled=false;line.visible=false;scene.add(line);
+// ===== チャット
+const CL=$('chatlog');
+function addLog(name,txt,col){const d=document.createElement('div');d.className='cl';const b=document.createElement('b');b.textContent=name+': ';b.style.color=col||'#ffd';d.appendChild(b);d.appendChild(document.createTextNode(txt));CL.appendChild(d);
+ while(CL.children.length>7)CL.removeChild(CL.firstChild);setTimeout(()=>{d.style.opacity=0;setTimeout(()=>d.remove(),700)},14000)}
+let lastChat=-1e9;
+const NG=/死ね|しね|殺す|ころす|殺し|バカ|ばか|アホ|きもい|キモ|fuck|shit|bitch/gi;
+const clean=t=>t.replace(NG,m=>'＊'.repeat(m.length));
+function sayChat(txt){txt=clean(String(txt||'').trim().slice(0,30));if(!txt||performance.now()-lastChat<600)return;lastChat=performance.now();
+ P.say=txt;P.sayT=5;addLog(S.name||'あなた',txt,'#9ff');sendNet({t:'c',n:S.name,x:txt});mis('chat');
+ if(RP.size==0)setTimeout(()=>{const b=bots[Math.random()*bots.length|0];b.say=['いいね!','わかる〜','👍','あそぼう!','ありがとう!'][Math.random()*5|0];b.st=3;addLog(b.g.userData.name,b.say,'#fda')},900+Math.random()*1200)}
+const STAMPS=['👍','❤️','😂','😭','😮','🎉','GG','ありがとう!','こんにちは!','あそぼう!','ゲームいこう!','またね!'];
+$('cst').innerHTML=STAMPS.map(s=>`<button>${s}</button>`).join('');
+$('cst').onclick=e=>{if(e.target.tagName=='BUTTON'){sayChat(e.target.textContent);closeChat()}};
+function openChat(){$('chatbar').style.display='block';panelOpen=true;joy=null;$('jr').style.display=$('jk').style.display='none';setTimeout(()=>$('ci').focus(),50)}
+function closeChat(){$('chatbar').style.display='none';panelOpen=false;$('ci').blur()}
+$('chatbtn').addEventListener('pointerdown',e=>{e.preventDefault();$('chatbar').style.display=='block'?closeChat():openChat()});
+$('cs').onclick=()=>{sayChat($('ci').value);$('ci').value='';closeChat()};
+$('ci').addEventListener('keydown',e=>{if(e.key=='Enter'){$('cs').click()}e.stopPropagation()});
+$('cx').onclick=closeChat;
+// ===== リモートプレイヤー
+const RP=new Map();
+function rpGet(u){let r=RP.get(u);if(!r){const g=mkChar('#ff6fa5','','ゲスト');g.visible=false;r={u,g,x:0,z:0,y:0,tx:0,tz:0,ty:0,ry:0,mv:0,f:0,last:performance.now(),first:1,name:'ゲスト',h:'',pk:'',pet:null,say:'',st:0,c:''};RP.set(u,r)}return r}
+function rpLook(r,name,c,h,pk,lv){const lb=name+' Lv'+(lv||1);if(r.label!=lb){r.label=lb;r.name=name;r.g.userData.tag.userData.set(lb,r.say)}if(r.c!=c){r.c=c;r.g.userData.body.material.color.set(c)}
+ if(r.h!=h){r.h=h;setHat(r.g,h)}if(r.pk!=pk){if(r.pet){scene.remove(r.pet.g);r.pet=null}if(pk)r.pet={g:mkPet(pk),x:r.x,z:r.z};r.pk=pk}}
+function rpDel(u){const r=RP.get(u);if(!r)return;scene.remove(r.g);if(r.pet)scene.remove(r.pet.g);RP.delete(u)}
+function rpClear(){[...RP.keys()].forEach(rpDel)}
+// ===== オンライン(PeerJS: 無料公開シグナリング+WebRTC。ホストが中継するスター型、最大15人)
+const ICE={iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'}]};
+const NET={peer:null,host:false,conns:[],hc:null,room:0,uid:Math.random().toString(36).slice(2,8),hi:{},on:false,timer:0,st:'オフライン',tok:0};
+const ROOMS=6;
+function netStat(t){NET.st=t}
+const lvOf=()=>Math.floor(Math.sqrt((S.earn||0)/40))+1;
+function myHi(){return{t:'hi',u:NET.uid,n:S.name||'ゲスト',c:S.color,h:S.hat,p:S.pet,l:lvOf()}}
+function sendHi(){if(NET.host)NET.hi[NET.uid]=myHi();sendNet({t:'hi',n:S.name||'ゲスト',c:S.color,h:S.hat,p:S.pet,l:lvOf()})}
+function relay(d,from){for(const c of NET.conns)if(c!==from&&c.open){try{c.send(d)}catch(e){}}}
+function sendNet(d){d.u=NET.uid;if(NET.host)relay(d,null);else if(NET.hc&&NET.hc.open&&NET.on){try{NET.hc.send(d)}catch(e){}}}
+function netStop(){NET.tok++;clearTimeout(NET.timer);try{NET.conns.forEach(c=>c.close())}catch(e){}try{NET.hc&&NET.hc.close()}catch(e){}try{NET.peer&&NET.peer.destroy()}catch(e){}
+ NET.peer=null;NET.conns=[];NET.hc=null;NET.host=false;NET.on=false;NET.hi={};rpClear()}
+function netStart(room,tries=0){
+ netStop();const tok=NET.tok,live=()=>tok==NET.tok;NET.room=room;
+ if(typeof Peer==='undefined'||tries>6){netStat('オフライン');return}
+ netStat('接続中…');let p;try{p=new Peer('ptk1-r'+room,{config:ICE})}catch(e){netStat('オフライン');return}
+ NET.peer=p;let opened=false;
+ p.on('open',()=>{if(!live())return;opened=true;NET.host=true;NET.on=true;netStat('ホスト');NET.hi[NET.uid]=myHi()});
+ p.on('connection',c=>{if(live())hostAccept(c)});
+ p.on('error',e=>{if(!live())return;
+  if(e.type=='unavailable-id'&&!opened)joinClient(room,tries);
+  else if(!opened){netStat('オフライン');NET.timer=setTimeout(()=>{if(live())netStart(room,tries+1)},4000)}});
+ p.on('disconnected',()=>{try{p.reconnect()}catch(e){}})}
+function joinClient(room,tries){
+ const tok=NET.tok,live=()=>tok==NET.tok;try{NET.peer.destroy()}catch(e){}
+ let p;try{p=new Peer(undefined,{config:ICE})}catch(e){netStat('オフライン');return}NET.peer=p;
+ const fail=()=>{if(live())netStart(room,tries+1)};
+ p.on('open',()=>{if(!live())return;const c=p.connect('ptk1-r'+room,{reliable:true});NET.hc=c;
+  const to=setTimeout(()=>{if(live()&&!NET.on)fail()},9000);
+  c.on('data',d=>{if(live())clientData(d,room)});
+  c.on('close',()=>{clearTimeout(to);if(!live())return;if(NET.on)migrate(room);else fail()})});
+ p.on('error',e=>{if(!live())return;if(e.type=='peer-unavailable')fail();else{netStat('オフライン');NET.timer=setTimeout(()=>{if(live())netStart(room,tries+1)},4000)}});
+ p.on('disconnected',()=>{try{p.reconnect()}catch(e){}})}
+function clientData(d,room){if(!d||typeof d!='object')return;
+ if(d.t=='ok'){NET.on=true;NET.host=false;netStat('接続');sendHi();return}
+ if(d.t=='full'){const n=room%ROOMS+1;netStat('満員→ルーム'+n);NET.timer=setTimeout(()=>netStart(n),500);return}
+ onMsg(d)}
+function migrate(room){NET.on=false;rpClear();netStat('再接続…');NET.timer=setTimeout(()=>netStart(room),300+Math.random()*1800)}
+function hostAccept(c){
+ c.on('open',()=>{if(NET.conns.length>=14){try{c.send({t:'full'})}catch(e){}setTimeout(()=>{try{c.close()}catch(e){}},400);return}
+  NET.conns.push(c);c.send({t:'ok'});for(const u in NET.hi)c.send(NET.hi[u])});
+ c.on('data',d=>{if(!d||typeof d!='object'||typeof d.u!='string')return;if(d.t=='hi'){c.u=d.u;NET.hi[d.u]=d}relay(d,c);onMsg(d)});
+ c.on('close',()=>{NET.conns=NET.conns.filter(x=>x!==c);if(c.u){delete NET.hi[c.u];const b={t:'bye',u:c.u};relay(b,null);onMsg(b)}});
+ c.on('error',()=>{})}
+const num=v=>Number.isFinite(+v)?+v:0;
+function onMsg(d){if(!d||d.u===NET.uid||typeof d.u!='string')return;
+ if(d.t=='hi'){const r=rpGet(d.u);rpLook(r,String(d.n||'ゲスト').slice(0,8),/^#[0-9a-f]{6}$/i.test(d.c)?d.c:'#ff6fa5',HATS.some(h=>h[0]==d.h)?d.h:'',PETS[d.p]?d.p:'',num(d.l)||1)}
+ else if(d.t=='s'){const r=rpGet(d.u);r.tx=Math.max(-B,Math.min(B,num(d.x)));r.tz=Math.max(-B,Math.min(B,num(d.z)));r.ty=Math.max(-1,Math.min(15,num(d.y)));r.ry=num(d.r);r.mv=d.m?1:0;r.f=d.f?1:0;r.last=performance.now();
+  if(r.first){r.first=0;r.x=r.tx;r.z=r.tz;r.y=r.ty;r.g.visible=true}}
+ else if(d.t=='c'){const r=rpGet(d.u),txt=clean(String(d.x||'').slice(0,30));r.say=txt;r.st=5;addLog(r.name,txt,'#fff')}
+ else if(d.t=='e'){const r=RP.get(d.u);if(r){r.say=String(d.e||'').slice(0,4);r.st=2}}
+ else if(d.t=='n'){const r=RP.get(d.u);if(r&&Math.hypot(r.x-P.x,r.z-P.z)<30){snd(NOTES[num(d.k)&7],.5,'triangle',.07);r.say='♪';r.st=1}}
+ else if(d.t=='h'&&d.to===NET.uid){const r=RP.get(d.u);S.hearts++;sv();toast('💕 '+(r?r.name:'だれか')+'から ハート!',1500);sfx.coin()}
+ else if(d.t=='bye')rpDel(d.u)}
+// ===== 入力
+const keys={};addEventListener('keydown',e=>{if(e.target.tagName=='INPUT')return;keys[e.key]=1;if(e.key==' ')jump();if(e.key=='Enter')openChat()});addEventListener('keyup',e=>keys[e.key]=0);
+let joy=null,camP=null,tap=null,yaw=0,pitch=.55,panelOpen=false;
+const el=R.domElement;
+el.addEventListener('pointerdown',e=>{if(panelOpen)return;el.setPointerCapture(e.pointerId);tap={t:performance.now(),x:e.clientX,y:e.clientY,id:e.pointerId};
+ if(e.clientX<innerWidth*.5&&!joy){joy={id:e.pointerId,sx:e.clientX,sy:e.clientY,x:e.clientX,y:e.clientY};
+  [$('jr'),$('jk')].forEach(o=>{o.style.display='block';o.style.left=e.clientX+'px';o.style.top=e.clientY+'px'})}
+ else if(!camP)camP={id:e.pointerId,x:e.clientX,y:e.clientY}});
+el.addEventListener('pointermove',e=>{
+ if(joy&&joy.id==e.pointerId){joy.x=e.clientX;joy.y=e.clientY;const dx=joy.x-joy.sx,dy=joy.y-joy.sy,l=Math.min(55,Math.hypot(dx,dy)),a=Math.atan2(dy,dx);$('jk').style.left=joy.sx+Math.cos(a)*l+'px';$('jk').style.top=joy.sy+Math.sin(a)*l+'px'}
+ if(camP&&camP.id==e.pointerId){yaw-=(e.clientX-camP.x)*CS;pitch=Math.max(.2,Math.min(1.2,pitch+(e.clientY-camP.y)*CS*.67));camP.x=e.clientX;camP.y=e.clientY}});
+const up=e=>{if(tap&&tap.id==e.pointerId&&performance.now()-tap.t<300&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<10)tapHeart(e.clientX,e.clientY);
+ if(joy&&joy.id==e.pointerId){joy=null;$('jr').style.display=$('jk').style.display='none'}if(camP&&camP.id==e.pointerId)camP=null};
+el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+function toast(t,ms=1900){const o=$('toast');o.textContent=t;o.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>o.style.opacity=0,ms)}
+function tapHeart(sx,sy){if(mode!='walk')return;
+ const hit=(x,z,f)=>{const v=new THREE.Vector3(x,1.8,z).project(cam);if(v.z>1)return false;const px=(v.x+1)/2*innerWidth,py=(1-v.y)/2*innerHeight;
+  if(Math.hypot(px-sx,py-sy)<60&&Math.hypot(P.x-x,P.z-z)<14){f();return true}return false};
+ for(const [u,r] of RP)if(hit(r.x,r.z,()=>{sendNet({t:'h',to:u});S.hearts++;mis('heart');r.say='💕';r.st=1.5;toast('💕 '+r.name+'に ハートを送った!',1100);sfx.coin()}))return;
+ if(RP.size==0)for(const b of bots)if(hit(b.x,b.z,()=>{b.say='ありがとう💕';b.st=2.5;S.hearts++;mis('heart');toast('💕 ハートを送った!',1000);sfx.coin()}))return}
+// ===== 状態
+let mode='walk',fs=null,bal=null,buff=0,partyT=0,quiz=null,G=null,party=null;
+function near(){
+ if(mode=='drive')return{l:'🚗降りる',f:exitCar};
+ if(mode!='walk')return null;
+ if(inR(P.x,P.z,pond,2.2)&&P.y<.5)return{l:'🎣釣る',f:()=>startFish('pond')};
+ if(P.z>51&&P.y<.5)return{l:'🎣釣る(海)',f:()=>startFish('sea')};
+ for(const b of bugs)if(!b.t&&Math.hypot(P.x-b.x,P.z-b.z)<2.6&&Math.abs(P.y-1)<2)return{l:'🦋捕まえる',f:()=>catchBug(b)};
+ for(const i of INT)if(Math.hypot(P.x-i.x,P.z-i.z)<i.r)return i;return null}
+function jump(){if(panelOpen||mode=='balloon'||mode=='drive')return;if(mode=='fish'){act();return}if(P.y<=floorAt(P.x,P.z,P.y)+.06){P.vy=P.board?9.5:8;sfx.jump()}}
+function act(){
+ if(mode=='fish'){
+  if(fs.ph=='wait'){mode='walk';toast('はやすぎた!💦');sfx.ng()}
+  else if(fs.ph=='bite'){let r=Math.random()*100,f=FT[fs.k][0];for(const x of FT[fs.k]){if(r<x[3]){f=x;break}r-=x[3]}
+   S.coins+=f[2];S.fish[f[0]]=(S.fish[f[0]]||0)+1;mis('fish');mode='walk';toast(f[1]+' '+f[0]+'を釣った!\n+'+f[2]+'スター');sfx.ok();sv()}
+  return}
+ if(mode=='drive'){exitCar();return}
+ if(mode=='game'&&G){if(G.k=='snow')GAMES.snow.throw();else if(G.k=='tower'){S.tower=Math.max(S.tower||0,G.fl);finish(true,1,'🗼 '+G.fl+'かい 到達!',G.fl*3)}return}
+ if(mode!='walk')return;
+ const n=near();if(n)n.f();else jump()}
+function startFish(k){mode='fish';fs={k,ph:'wait',t:(rainOn?.6+Math.random()*1.4:1+Math.random()*2.5),by:k=='sea'?-.1:.2};
+ if(k=='sea'){fs.bx=P.x;fs.bz=P.z+4;fs.face=0}else{const dx=pond.x+pond.w/2-P.x,dz=pond.z+pond.d/2-P.z,l=Math.hypot(dx,dz)||1;fs.bx=P.x+dx/l*4;fs.bz=P.z+dz/l*4;fs.face=Math.atan2(dx,dz)}}
+function catchBug(b){const r=Math.random()*100;let f=BUGS[0],a=r;for(const x of BUGS){if(a<x[2]){f=x;break}a-=x[2]}
+ b.m.visible=false;b.t=15;S.coins+=f[1];S.bug[f[0]]=(S.bug[f[0]]||0)+1;mis('bug');toast('🦋 '+f[0]+'を 捕まえた!\n+'+f[1]+'スター');sfx.coin();sv()}
+$('act').addEventListener('pointerdown',e=>{e.preventDefault();act()});
+$('jmp').addEventListener('pointerdown',e=>{e.preventDefault();jump()});
+$('emo').addEventListener('pointerdown',e=>{e.preventDefault();if(mode=='drive'){snd(220,.3,'square',.08);return}const em=['👋','♪','😆','❤️'][Math.random()*4|0];P.say=em;P.sayT=2;sendNet({t:'e',e:em})});
+function rideBalloon(){mode='balloon';bal={t:0};toast('🎈 カイア島を一周するよ!',2500)}
+function homeParty(){if(partyT>0){toast('いまパーティー中だよ!');return}partyT=25;S.coins+=30;sv();toast('🏠 ホームパーティー開始!\nみんなが 集まってきたよ +30スター',2800)}
+function toggleBoard(){P.board=!P.board;P.g.userData.deck.visible=P.board;toast(P.board?'🛹 ボードに のった!(ジャンプでトリック)':'🛹 降りた')}
+function enterCar(){mode='drive';car.v=0;P.g.visible=false;toast('🚗 スティックで 運転!\nボタンで降りる')}
+function exitCar(){mode='walk';P.g.visible=true;P.x=car.x+Math.cos(car.h)*2.8;P.z=car.z-Math.sin(car.h)*2.8;P.y=0;P.vy=0;car.v=0}
+function floorAt(x,z,y){let f=0;for(const b of boxes)if(inR(x,z,b,.3)&&y>=b.h-.45&&b.h>f)f=b.h;return f}
+// ===== ゲーム
+const GAMES={};const NEXTN=[18,8,3];
+const arenaClamp=()=>{P.x=Math.max(arena.x+.8,Math.min(arena.x+arena.w-.8,P.x));P.z=Math.max(arena.z+.8,Math.min(arena.z+arena.d-.8,P.z))};
+function startGame(k,thr){G={k,t:0,thr:thr||1,done:0,mv:0};mode='game';fs=null;GAMES[k].start()}
+function startParty(){const r=['race','meteor','bomb','zombie','snow'].sort(()=>Math.random()-.5).slice(0,3);party={rounds:r,i:0,alive:30};toast('🎮 ゲームパーティー スタート!\n30にん → 18 → 8 → 3',2200);setTimeout(()=>startGame(r[0],NEXTN[0]),1500)}
+function finish(ok,rank,msg,coins){if(!G||G.done)return;G.done=1;GAMES[G.k].end();G=null;mode='walk';P.g.visible=true;P.x=25;P.z=2.8;P.y=0;P.vy=0;
+ if(party){
+  if(ok){party.i++;if(party.i>=3){S.coins+=200;S.trophy++;mis('party');sfx.ok();toast('🏆 ゲームパーティー 優勝!\n'+msg+'\n+200スター トロフィー+1',4200);party=null;sv();return}
+   party.alive=[30,18,8,3][party.i];toast(msg+'\nつぎへ! のこり'+party.alive+'にん',2600);sfx.ok();setTimeout(()=>{if(party)startGame(party.rounds[party.i],NEXTN[party.i])},2900);return}
+  const r=[26,14,6][party.i],c=Math.max(10,(31-r)*5);S.coins+=c;mis('party');sfx.ng();toast(msg+'\nだつらく… 第'+r+'位 +'+c+'スター',3600);party=null;sv();return}
+ const c=coins!==undefined?coins:Math.max(10,(31-rank)*5);S.coins+=c;mis('party');(ok?sfx.ok:sfx.ng)();toast(msg+(coins!==undefined?'\n':'\n第'+rank+'位! ')+'+'+c+'スター',3600);sv()}
+GAMES.race={
+ start(){G.bt=[];for(let i=0;i<29;i++){const sp=3.3+rnd()*2.2,dl=rnd()*6;G.bt.push({sp,dl,fin:C.L/sp+dl})}G.cp=0;P.x=C.x0+2;P.z=C.z;P.y=2.02;P.vy=0;toast('🏁 障害物競走!\nジャンプで わたれ!')},
+ upd(dt){let fell=P.y<=.05;
+  C.plat.forEach((p,i)=>{if(P.y>=1.9&&P.x>=p.a&&P.x<=p.b&&p.cp&&i>G.cp)G.cp=i});
+  for(const b of C.bars){const rx=P.x-b.x,rz=P.z-C.z,dx=Math.cos(b.a),dz=-Math.sin(b.a),al=rx*dx+rz*dz,pe=-rx*dz+rz*dx;if(Math.abs(al)<2.6&&Math.abs(pe)<.6&&P.y<2.75&&P.y>1.4)fell=true}
+  if(fell){const p=C.plat[G.cp];P.x=p.a+1.6;P.z=C.z;P.y=2.02;P.vy=0;toast('おっと!やりなおし',900);sfx.ng()}
+  if(P.x>=C.fin&&P.y>=1.9){const rank=1+G.bt.filter(b=>b.fin<G.t).length;finish(rank<=G.thr,rank,'🏁 ゴール! '+G.t.toFixed(1)+'びょう')}},
+ hud(){const pr=Math.max(0,P.x-C.x0),rank=1+G.bt.filter(b=>G.t>b.dl&&Math.min(C.L,(G.t-b.dl)*b.sp)>pr).length;return'　🏁 '+rank+'位　⏱'+G.t.toFixed(1)},end(){}};
+GAMES.meteor={
+ start(){G.hz=[];G.sp=0;G.alive=30;G.el=1.7;P.x=AC0.x;P.z=AC0.z;P.y=0;P.vy=0;toast('☄️ サバイバル!\n赤いところから 逃げろ')},
+ upd(dt){G.sp-=dt;G.el-=dt;
+  if(G.el<=0){G.alive--;G.el=1.5+Math.random()*.4;if(G.alive<=G.thr){finish(true,G.alive,'🏆 のこった!');return}}
+  if(G.sp<=0){G.sp=Math.max(.2,.7-G.t*.012);const x=arena.x+2+Math.random()*(arena.w-4),z=arena.z+2+Math.random()*(arena.d-4);
+   const ring=new THREE.Mesh(new THREE.CircleGeometry(1,24),new THREE.MeshBasicMaterial({color:0xff3333,transparent:true,opacity:.4}));ring.rotation.x=-Math.PI/2;ring.position.set(x,.08,z);
+   const rock=mk(new THREE.IcosahedronGeometry(1.2,0),M(0xff7a2a,0xff4400),x,30,z);scene.add(ring,rock);G.hz.push({x,z,t:0,ring,rock})}
+  for(const h of G.hz){h.t+=dt;const tr=Math.min(1,h.t/.9);h.ring.scale.setScalar(.01+3*tr);
+   if(h.t<.9)h.rock.position.y=1.2+28*(1-tr);else h.rock.scale.setScalar(1+(h.t-.9)*7);
+   if(h.t>.9&&h.t<1.15&&P.y<1.2&&Math.hypot(P.x-h.x,P.z-h.z)<3){finish(false,G.alive,'💥 ヒット!');return}}
+  G.hz=G.hz.filter(h=>{if(h.t>=1.3){scene.remove(h.ring);scene.remove(h.rock);return false}return true})},
+ hud(){return'　残り '+G.alive+'/30'},
+ end(){G.hz.forEach(h=>{scene.remove(h.ring);scene.remove(h.rock)})}};
+GAMES.bomb={
+ start(){G.ps=[];for(let i=0;i<7;i++){const m=mkDoll(COLS[i%8]),x=AC0.x+(Math.random()-.5)*12,z=AC0.z+(Math.random()-.5)*12;m.position.set(x,0,z);G.ps.push({m,x,z,alive:1})}
+  G.alive=8;G.hold=Math.random()*8|0;G.timer=7;G.pass=0;G.stop=Math.max(1,Math.round(G.thr/30*8));
+  G.bm=mk(new THREE.SphereGeometry(.4,10,8),M(0x222222,0xff2200),0,0,0,false);scene.add(G.bm);P.x=AC0.x;P.z=AC0.z+6;P.y=0;P.vy=0;toast('💣 人類爆弾!\nさわって パスしよう')},
+ upd(dt){G.timer-=dt;G.pass-=dt;
+  const pos=i=>i==7?{x:P.x,z:P.z}:G.ps[i];
+  for(let i=0;i<7;i++){const b=G.ps[i];if(!b.alive)continue;let dx=0,dz=0,sp=0;
+   if(G.hold==i){let best=-1,bd=1e9;for(let j=0;j<8;j++){if(j==i||(j<7&&!G.ps[j].alive))continue;const o=pos(j),d=Math.hypot(o.x-b.x,o.z-b.z);if(d<bd){bd=d;best=j}}
+    if(best>=0){const o=pos(best);dx=o.x-b.x;dz=o.z-b.z;sp=5.2;if(bd<1.4&&G.pass<=0){G.hold=best;G.pass=1.2}}}
+   else{const h=pos(G.hold);dx=b.x-h.x;dz=b.z-h.z;if(Math.hypot(dx,dz)<9)sp=4.4}
+   const l=Math.hypot(dx,dz)||1;b.x=Math.max(arena.x+1,Math.min(arena.x+arena.w-1,b.x+dx/l*sp*dt));b.z=Math.max(arena.z+1,Math.min(arena.z+arena.d-1,b.z+dz/l*sp*dt));b.m.position.set(b.x,0,b.z);if(sp)b.m.rotation.y=Math.atan2(dx,dz)}
+  if(G.hold==7&&G.pass<=0)for(let j=0;j<7;j++){const b=G.ps[j];if(b.alive&&Math.hypot(b.x-P.x,b.z-P.z)<1.5){G.hold=j;G.pass=1.2;toast('パス!',600);sfx.coin();break}}
+  const h=pos(G.hold);G.bm.position.set(h.x,2.6+Math.sin(G.t*12)*.1,h.z);G.bm.scale.setScalar(G.timer<2?1+Math.sin(G.t*30)*.25:1);
+  if(G.timer<=0){if(G.hold==7){finish(false,G.alive,'💥 爆発!');return}
+   const b=G.ps[G.hold];b.alive=0;b.m.visible=false;G.alive--;toast('💥 '+(8-G.alive)+'にん だつらく',1100);
+   if(G.alive<=G.stop){finish(true,1,'💣 のこった!');return}
+   const al=[7];G.ps.forEach((q,i)=>{if(q.alive)al.push(i)});G.hold=al[Math.random()*al.length|0];G.timer=7;G.pass=1}},
+ hud(){return'　💣 '+G.alive+'にん ⏱'+Math.max(0,G.timer).toFixed(1)},
+ end(){G.ps.forEach(b=>scene.remove(b.m));scene.remove(G.bm)}};
+GAMES.zombie={
+ start(){const geos=[()=>new THREE.BoxGeometry(1.3,1.3,1.3),()=>new THREE.CylinderGeometry(.6,.6,1.4,12),()=>new THREE.SphereGeometry(.8,10,8)],cols=[0xb5835a,0x5577aa,0x3e9e43];G.geos=geos;G.cols=cols;G.props=[];G.dur=35;
+  for(let i=0;i<24;i++){const k=i%3,x=AC0.x+(Math.random()-.5)*15,z=AC0.z+(Math.random()-.5)*15,m=mk(geos[k](),M(cols[k]),x,.7,z);scene.add(m);G.props.push({m,x,z})}
+  const k=Math.random()*3|0;G.me=mk(geos[k](),M(cols[k]),AC0.x,.7,AC0.z+4,true);scene.add(G.me);P.g.visible=false;P.x=AC0.x;P.z=AC0.z+4;P.y=0;P.vy=0;
+  G.zs=[0,1].map(i=>{const g=mkChar('#5fbf5f','','ゾンビ');g.position.set(AC0.x+(i?7:-7),0,AC0.z-7);return{g,x:g.position.x,z:g.position.z,mode:0,t:0,tg:-2}});
+  toast('🧟 ゾンビウイルス!\nモノに 変身! うごくと 見つかりやすいよ\n35びょう 逃げきれ',3200)},
+ upd(dt){G.me.position.set(P.x,.7,P.z);
+  for(const z of G.zs){const dp=Math.hypot(P.x-z.x,P.z-z.z),chase=G.mv&&dp<9;if(chase)z.tg=-1;
+   if(z.mode==0){
+    if(z.tg===-2){const idx=G.props.map((p,i)=>i).sort((a,b)=>Math.hypot(G.props[a].x-z.x,G.props[a].z-z.z)-Math.hypot(G.props[b].x-z.x,G.props[b].z-z.z));z.tg=(dp<6&&Math.random()<.15)?-1:idx[Math.random()*6|0]}
+    const tp=z.tg==-1?{x:P.x,z:P.z}:G.props[z.tg],dx=tp.x-z.x,dz=tp.z-z.z,l=Math.hypot(dx,dz)||1,sp=chase?5.6:3.2;
+    z.x+=dx/l*sp*dt;z.z+=dz/l*sp*dt;z.g.position.set(z.x,0,z.z);z.g.rotation.y=Math.atan2(dx,dz);anim(z.g,1,dt);
+    if(l<1.3){if(z.tg==-1&&dp<1.8){finish(false,Math.max(2,30-Math.floor(G.t/G.dur*28)),'🧟 見つかった!');return}z.mode=1;z.t=.8}}
+   else{anim(z.g,0,dt);z.t-=dt;if(z.t<=0){z.mode=0;if(z.tg!=-1||!G.mv)z.tg=-2}}
+   if(dp<1.1){finish(false,Math.max(2,30-Math.floor(G.t/G.dur*28)),'🧟 捕まった!');return}}
+  if(G.t>=G.dur)finish(true,1,'🧟 見つからなかった!')},
+ hud(){return'　🧟 のこり '+Math.max(0,G.dur-G.t).toFixed(0)+'びょう'},
+ end(){G.props.forEach(p=>scene.remove(p.m));scene.remove(G.me);G.zs.forEach(z=>scene.remove(z.g));P.g.visible=true}};
+function snow(x,z,vx,vz,own){const m=mk(new THREE.SphereGeometry(.28,8,6),M(own?0xffffff:0xbfe6ff),x,1.2,z,false);scene.add(m);G.sb.push({m,x,z,vx,vz,own,life:2})}
+GAMES.snow={
+ start(){G.hp=5;G.en=[];G.sb=[];G.cd=0;G.kills=0;G.dur=45;for(let i=0;i<5;i++){const m=mkDoll(0xdd3344),x=AC0.x+(Math.random()-.5)*14,z=AC0.z-4-Math.random()*4;m.position.set(x,0,z);G.en.push({m,x,z,hp:2,cd:1+Math.random()*2,tx:x,tz:z,w:0})}
+  P.x=AC0.x;P.z=AC0.z+6;P.y=0;P.vy=0;toast('❄️ 雪合戦!\nボタンで 雪玉!相手を 倒せ')},
+ throw(){if(G.cd>0)return;G.cd=.4;const a=P.g.rotation.y;snow(P.x,P.z,Math.sin(a)*18,Math.cos(a)*18,1);sfx.jump()},
+ upd(dt){G.cd-=dt;
+  for(const e of G.en){if(e.hp<=0)continue;e.w-=dt;if(e.w<=0){e.tx=arena.x+2+Math.random()*(arena.w-4);e.tz=arena.z+2+Math.random()*(arena.d-4);e.w=1.5+Math.random()*2}
+   const dx=e.tx-e.x,dz=e.tz-e.z,l=Math.hypot(dx,dz)||1;if(l>.4){e.x+=dx/l*3.4*dt;e.z+=dz/l*3.4*dt}e.m.position.set(e.x,0,e.z);
+   e.cd-=dt;if(e.cd<=0){e.cd=1.6+Math.random()*1.4;const ax=P.x-e.x+(Math.random()-.5)*3,az=P.z-e.z+(Math.random()-.5)*3,L=Math.hypot(ax,az)||1;snow(e.x,e.z,ax/L*13,az/L*13,0);e.m.rotation.y=Math.atan2(ax,az)}}
+  for(const s of G.sb){s.life-=dt;s.x+=s.vx*dt;s.z+=s.vz*dt;s.m.position.set(s.x,1.2,s.z);
+   if(s.own){for(const e of G.en)if(e.hp>0&&Math.hypot(e.x-s.x,e.z-s.z)<1){e.hp--;s.life=0;if(e.hp<=0){e.m.visible=false;G.kills++;toast('⛄ '+G.kills+'/5',700)}sfx.coin()}}
+   else if(Math.hypot(P.x-s.x,P.z-s.z)<1&&P.y<1.5){G.hp--;s.life=0;sfx.ng();toast('ぶつかった! HP'+G.hp,600)}}
+  G.sb=G.sb.filter(s=>{if(s.life<=0){scene.remove(s.m);return false}return true});
+  if(G.hp<=0){finish(false,Math.max(2,30-G.kills*5),'❄️ 雪玉に やられた!');return}
+  if(G.kills>=5){finish(true,1,'⛄ 全員 倒した!');return}
+  if(G.t>=G.dur)finish(true,Math.max(1,6-G.kills),'⏱ 時間切れ! 生存!')},
+ hud(){return'　❄️ HP'+G.hp+' 💥'+G.kills+'/5'},
+ end(){G.sb.forEach(s=>scene.remove(s.m));G.en.forEach(e=>scene.remove(e.m))}};
+function genTower(n){while(G.gen<n){G.gen++;const i=G.gen,s=Math.max(2,3.2-i*.015),h=1.1*i;G.a+=.7+Math.random()*.2;const x=44+Math.cos(G.a)*5,z=Math.sin(G.a)*5,
+  m=mk(new THREE.BoxGeometry(s,h,s),M(new THREE.Color().setHSL((i*.037)%1,.7,.62)),x,h/2,z);scene.add(m);G.ms.push(m);const b={x:x-s/2,z:z-s/2,w:s,d:s,h,tw:1};boxes.push(b);G.hs.push(b)}}
+GAMES.tower={
+ start(){G.fl=0;G.cp=0;G.gen=0;G.a=0;G.hs=[];G.ms=[];genTower(14);P.x=51;P.z=0;P.y=0;P.vy=0;toast('🗼 無限の塔!\nジャンプで 登れ!10かいごとに セーブ\nボタンで やめる',3000)},
+ upd(dt){
+  G.hs.forEach((b,i)=>{if(P.y>=b.h-.1&&inR(P.x,P.z,b,0)&&i+1>G.fl){G.fl=i+1;G.cp=Math.floor(G.fl/10)*10;if(G.fl%10==0){toast('🏁 '+G.fl+'かい! セーブ',1200);sfx.ok()}}});
+  if(G.fl+12>G.gen)genTower(G.fl+12);
+  if(P.y<=.05&&G.fl>0){const b=G.cp>0?G.hs[G.cp-1]:null;if(b){P.x=b.x+b.w/2;P.z=b.z+b.d/2;P.y=b.h+.02;P.vy=0}else{P.x=51;P.z=0}toast('おちた!',700);sfx.ng()}},
+ hud(){return'　🗼 '+G.fl+'かい(ベスト'+Math.max(S.tower||0,G.fl)+')'},
+ end(){G.ms.forEach(m=>scene.remove(m));for(let i=boxes.length-1;i>=0;i--)if(boxes[i].tw)boxes.splice(i,1);S.tower=Math.max(S.tower||0,G.fl)}};
+// ===== パネル
+const A={};
+function panel(h){panelOpen=true;joy=null;$('jr').style.display=$('jk').style.display='none';$('box').innerHTML=h;$('panel').style.display='flex'}
+$('box').onclick=e=>{const a=e.target.closest('[data-a]');if(a&&A[a.dataset.a])A[a.dataset.a](a.dataset)};
+A.close=()=>{panelOpen=false;$('panel').style.display='none'};
+function openName(){panel('<h3>ようこそ カイア島へ!</h3><div style="font-size:13px;margin-bottom:8px">名前を きめてね(8もじまで)</div><input id="nm" maxlength="8" value="'+(S.name||'ゲスト'+(Math.random()*900+100|0))+'"><button class="x g" data-a="nm2">始める</button>')}
+A.nm2=()=>{S.name=($('nm').value||'ゲスト').trim().slice(0,8)||'ゲスト';sv();sendHi();A.close();if(!NET.peer)netStart(1)};
+function openDress(){
+ let h='<h3>✏️ 名前</h3><input id="nm" maxlength="8" value="'+(S.name||'').replace(/"/g,'')+'"><button class="x y" data-a="nm3">名前をかえる</button><h3>🎨 ふくの色</h3>';
+ COLS.forEach(c=>h+=`<span class="sw ${c==S.color?'on':''}" style="background:${c}" data-a="col" data-c="${c}"></span>`);
+ h+='<h3>🎩 ぼうし(スター:'+S.coins+')</h3>';
+ HATS.forEach(([e,p])=>{h+=`<button class="hb ${S.hat==e?'on':''}" data-a="hat" data-h="${e}">${e||'なし'}<br><small>${S.hats.includes(e)?'もってる':p+'⭐'}</small></button>`});
+ h+='<h3>📖 図鑑</h3><div style="font-size:13px;line-height:1.8">';
+ for(const k in FT)h+=FT[k].map(f=>f[1]+f[0]+'×'+(S.fish[f[0]]||0)).join(' ')+'<br>';
+ h+=BUGS.map(b=>'🦋'+b[0]+'×'+(S.bug[b[0]]||0)).join(' ')+'<br>💕ハート×'+S.hearts+'　🏆トロフィー×'+S.trophy+'</div><button class="x" data-a="close">閉じる</button>';panel(h)}
+A.nm3=()=>{S.name=($('nm').value||'ゲスト').trim().slice(0,8)||'ゲスト';sv();sendHi();toast('名前を かえたよ');openDress()};
+A.col=d=>{S.color=d.c;P.g.userData.body.material.color.set(S.color);sv();sendHi();openDress()};
+A.hat=d=>{const e=d.h,p=HATS.find(x=>x[0]==e)[1];if(!S.hats.includes(e)){if(S.coins<p){toast('スターが足りない…');return}S.coins-=p;S.hats.push(e)}S.hat=e;setHat(P.g,e);sv();sendHi();openDress()};
+function openMis(){dayReset();let h='<h3>📋 デイリーミッション</h3>';
+ MIS.forEach(([k,n,t])=>{const v=Math.min(n,S.m[k]||0),done=v>=n,cl=S.cl[k];
+  h+=`<div class="row"><span>${t}<br><small>${v}/${n}</small></span>${cl?'✅':done?`<button data-a="claim" data-k="${k}">+60⭐</button>`:'…'}</div>`});
+ panel(h+'<button class="x" data-a="close">閉じる</button>')}
+A.claim=d=>{S.cl[d.k]=1;S.coins+=60;sv();sfx.coin();toast('🎁 +60スター');openMis()};
+function openGC(){panel('<h3>🎮 ゲームパーティー</h3><div style="font-size:13px;margin-bottom:6px">最大30にん!ラウンドは 毎回ランダム</div><button class="x g" data-a="go" data-g="party">🏆 ゲームパーティー(3ラウンド)</button><button class="x o" data-a="go" data-g="race">🏁 障害物競走</button><button class="x o" data-a="go" data-g="meteor">☄️ サバイバル</button><button class="x o" data-a="go" data-g="bomb">💣 人類爆弾</button><button class="x o" data-a="go" data-g="zombie">🧟 ゾンビウイルス</button><button class="x o" data-a="go" data-g="snow">❄️ 雪合戦</button><button class="x y" data-a="go" data-g="tower">🗼 無限の塔</button><button class="x y" data-a="runway">👗 ファッションランウェイ</button><button class="x" data-a="close">やめる</button>')}
+A.go=d=>{A.close();if(mode!='walk')return;if(d.g=='party')startParty();else startGame(d.g,1)};
+function openHot(){panel('<h3>🌭 ホットドッグ</h3><div style="font-size:14px">たべると 40びょうかん 速くなるよ!</div><button class="x g" data-a="buy">🌭 20⭐ で買う</button><button class="x" data-a="close">やめる</button>')}
+A.buy=()=>{if(S.coins<20){toast('スターが足りない…');return}S.coins-=20;buff=40;sv();A.close();toast('🌭 おいしい! ダッシュ!')};
+function openPet(){let h='<h3>🐱 ペットや(100⭐)</h3>';
+ for(const k in PETS){const p=PETS[k],own=S.pets.includes(k);h+=`<button class="hb ${S.pet==k?'on':''}" data-a="pet" data-k="${k}">${p.e}<br><small>${own?'もってる':'100⭐'}</small></button>`}
+ h+=`<button class="hb ${S.pet?'':'on'}" data-a="pet" data-k="">なし</button><button class="x" data-a="close">閉じる</button>`;panel(h)}
+A.pet=d=>{const k=d.k;if(k&&!S.pets.includes(k)){if(S.coins<100){toast('スターが足りない…');return}S.coins-=100;S.pets.push(k)}setPet(k);sendHi();openPet()};
+function openPiano(){panel('<h3>🎹 ピアノ</h3><div class="keys">'+['ド','レ','ミ','ファ','ソ','ラ','シ','ド↑'].map((n,i)=>`<button data-a="note" data-k="${i}">${n}</button>`).join('')+'</div><button class="x" data-a="close">閉じる</button>')}
+A.note=d=>{const k=+d.k;snd(NOTES[k],.5,'triangle',.12);P.say='♪';P.sayT=1;sendNet({t:'n',k})};
+function openRooms(){let h='<h3>🌐 ルーム(オンライン)</h3><div style="font-size:13px;line-height:1.6">いま: ルーム'+NET.room+'(<b>'+NET.st+'</b>)'+(NET.on?' / '+(RP.size+1)+'/15にん':'')+'<br>友達と おなじルームに はいろう!1ルーム15にんまで。</div>';
+ for(let i=1;i<=ROOMS;i++)h+=`<button class="x ${i==NET.room?'g':''}" data-a="room" data-r="${i}">ルーム${i}</button>`;panel(h+'<button class="x y" data-a="close">閉じる</button>')}
+A.room=d=>{A.close();toast('ルーム'+d.r+'へ 移動中…');netStart(+d.r)};
+$('net').addEventListener('pointerdown',e=>{e.preventDefault();openRooms()});
+const QB=[['にほんで いちばん たかい山は?','富士山','阿蘇山','白山'],['1しゅうかんは なん日?','7日','5日','10日'],['たいようは どっちから 登る?','東','にし','南'],['水が こおると なにになる?','こおり','ゆげ','すな'],['うみで いちばん おおきい どうぶつは?','クジラ','ライオン','ゾウ'],['「りんご」は えいごで?','apple','banana','grape']];
+function startQuiz(){quiz={i:0,ok:0};nextQ()}
+function nextQ(){if(quiz.i>=3){const c=quiz.ok*15;S.coins+=c;mis('quiz');toast('📚 '+quiz.ok+'/3 正解! +'+c+'スター',2500);quiz=null;A.close();sv();return}
+ let q,ans,opts;
+ if(Math.random()<.5){const a=2+Math.random()*18|0,b=2+Math.random()*8|0,op=Math.random()<.5;ans=String(op?a+b:a*b);q=a+' '+(op?'+':'×')+' '+b+' = ?';const n=+ans;opts=[ans];while(opts.length<3){const w=String(n+(Math.random()*9-4|0));if(+w>0&&!opts.includes(w))opts.push(w)}}
+ else{const b=QB[Math.random()*QB.length|0];q=b[0];ans=b[1];opts=b.slice(1)}
+ opts.sort(()=>Math.random()-.5);quiz.ans=ans;
+ panel(`<h3>📚 授業 ${quiz.i+1}/3</h3><div style="font-size:19px;text-align:center;margin:10px">${q}</div>`+opts.map((o,i)=>`<button class="x ${i%2?'g':'o'}" data-a="ans" data-v="${o}">${o}</button>`).join(''))}
+A.ans=d=>{if(d.v==quiz.ans)quiz.ok++;quiz.i++;nextQ()};
+$('menu').addEventListener('pointerdown',e=>{e.preventDefault();openDress()});
+$('mis').addEventListener('pointerdown',e=>{e.preventDefault();openMis()});
+// ===== ランウェイ・デコ・天気
+let rw=null;const POSES=['💃','🕺','🙆','🤸','🧍','🙌'];
+function startRunway(){rw={i:0,sc:0,t0:0};nextRW()}
+function nextRW(){if(rw.i>=6){const c=rw.sc*8+10;S.coins+=c;mis('party');sfx.ok();toast('👗 ランウェイ しゅうりょう!\nスコア '+rw.sc+' +'+c+'スター',3000);rw=null;A.close();sv();return}
+ const tg=POSES[Math.random()*6|0],opts=[tg];while(opts.length<4){const o=POSES[Math.random()*6|0];if(!opts.includes(o))opts.push(o)}opts.sort(()=>Math.random()-.5);rw.tg=tg;rw.t0=performance.now();
+ panel('<h3>👗 ファッションスター ランウェイ '+(rw.i+1)+'/6</h3><div style="text-align:center;font-size:56px">'+tg+'</div><div style="font-size:13px;text-align:center">おなじポーズを はやく おしてね!</div>'+opts.map(o=>'<button class="x" style="font-size:30px" data-a="pose" data-v="'+o+'">'+o+'</button>').join(''))}
+A.pose=d=>{const t=(performance.now()-rw.t0)/1000;if(d.v==rw.tg){rw.sc+=t<1.2?2:1;sfx.coin()}else sfx.ng();rw.i++;nextRW()};
+A.runway=()=>{A.close();startRunway()};
+const DK=[['',0],['🛋',60],['💡',40],['🪴',30],['📺',80],['🛏',70],['🎹',120]],decoM=[];
+function mkDeco(k){const g=new THREE.Group(),bx=(w,h,d,c,x,y,z,e,cast)=>mk(new THREE.BoxGeometry(w,h,d),M(c,e),x,y,z,cast);
+ if(k==1)g.add(bx(1.6,.6,.8,0xc0392b,0,.3,0),bx(1.6,.7,.25,0xa93226,0,.8,-.3));
+ if(k==2)g.add(mk(new THREE.CylinderGeometry(.08,.08,1.6,6),M(0x444444),0,.8,0),mk(new THREE.ConeGeometry(.45,.55,10),M(0xffe08a,0xffcc44),0,1.8,0));
+ if(k==3)g.add(mk(new THREE.CylinderGeometry(.4,.3,.5,8),M(0xb5835a),0,.25,0),mk(new THREE.SphereGeometry(.6,8,6),M(0x3e9e43),0,1,0));
+ if(k==4)g.add(bx(1.5,.9,.2,0x111111,0,1,0),bx(1.3,.7,.05,0x66ccff,0,1,.13,0x2266aa,false),bx(.5,.5,.5,0x777777,0,.25,0));
+ if(k==5)g.add(bx(1.4,.5,1.6,0x59b8ff,0,.25,0),bx(1.2,.2,.6,0xffffff,0,.6,-.5));
+ if(k==6)g.add(bx(1.7,1,1.2,0x111111,0,.8,0));
+ scene.add(g);return g}
+function applyDeco(){S.deco=S.deco||[0,0,0,0,0,0];S.own=S.own||[];decoM.forEach(g=>g&&scene.remove(g));S.deco.forEach((k,i)=>{decoM[i]=k?mkDeco(k):null;if(decoM[i])decoM[i].position.set(26.8+i*1.9,0,33.6)})}
+function openDeco(){S.deco=S.deco||[0,0,0,0,0,0];let h='<h3>🛋 マイハウスの デコ</h3><div style="font-size:12px">スロットを おすと かざりが かわるよ(初めて 使うときは スターがいるよ)</div>';
+ S.deco.forEach((k,i)=>{const n=(k+1)%DK.length;h+='<div class="row"><span>スロット'+(i+1)+': <b style="font-size:20px">'+(DK[k][0]||'なし')+'</b></span><button data-a="deco" data-i="'+i+'">つぎへ ▶ '+(DK[n][0]||'なし')+'</button></div>'});
+ panel(h+'<div style="font-size:12px;margin-top:6px">かったもの: '+(S.own||[]).map(k=>DK[k][0]).join(' ')+'</div><button class="x" data-a="close">閉じる</button>')}
+A.deco=d=>{const i=+d.i;let n=(S.deco[i]+1)%DK.length;const p=DK[n][1];S.own=S.own||[];
+ if(n&&!S.own.includes(n)){if(S.coins<p){toast('スターが たりない…('+p+')');return}S.coins-=p;S.own.push(n)}S.deco[i]=n;sv();applyDeco();openDeco()};
+const GRAY=new THREE.Color(0x7a8794);
+const rainG=new THREE.BufferGeometry(),rp=new Float32Array(900);for(let i=0;i<300;i++){rp[i*3]=(Math.random()-.5)*40;rp[i*3+1]=Math.random()*25;rp[i*3+2]=(Math.random()-.5)*40}
+rainG.setAttribute('position',new THREE.BufferAttribute(rp,3));
+const rain=new THREE.Points(rainG,new THREE.PointsMaterial({color:0xaaccff,size:2,sizeAttenuation:false,transparent:true,opacity:.6}));rain.visible=false;rain.frustumCulled=false;scene.add(rain);
+let rainOn=false,rainK=0,wxT=60+Math.random()*60;
+function wxUpdate(dt){wxT-=dt;if(wxT<=0){rainOn=!rainOn&&Math.random()<.6;wxT=50+Math.random()*80;toast(rainOn?'🌧 あめが ふってきた!\n(つりが 速くなるよ)':'🌤 あめが あがった')}
+ rainK+=((rainOn?1:0)-rainK)*Math.min(1,dt*.5);rain.visible=rainK>.05;
+ if(rain.visible){const a=rainG.attributes.position.array;for(let i=0;i<300;i++){a[i*3+1]-=25*dt;if(a[i*3+1]<0)a[i*3+1]+=25}rainG.attributes.position.needsUpdate=true;rain.position.set(cam.position.x,cam.position.y-10,cam.position.z)}}
+// ===== 昼夜
+const DAY=new THREE.Color(0x8fd3ff),DUSK=new THREE.Color(0xff9a6b),NIGHT=new THREE.Color(0x0e1530);let tod=1,dayK=1;
+function skyUpdate(dt){tod+=dt*.03;const s=Math.sin(tod);dayK=Math.min(1,Math.max(0,(s+.15)/.5));
+ const c=scene.background;c.copy(NIGHT).lerp(DAY,dayK);if(Math.abs(s)<.3)c.lerp(DUSK,(1-Math.abs(s)/.3)*.55);scene.fog.color.copy(c);
+ sun.intensity=.15+.85*dayK;hemi.intensity=.25+.6*dayK;wm.emissiveIntensity=1-dayK;stars.material.opacity=1-dayK;c.lerp(GRAY,.45*rainK);sun.intensity*=1-.35*rainK;stars.material.opacity*=1-rainK;scene.fog.color.copy(c);
+ sun.position.set(P.x+Math.cos(tod)*25,Math.max(10,Math.abs(s)*35),P.z+12);sun.target.position.set(P.x,0,P.z)}
+// ===== ミニマップ
+const mg=$('mm').getContext('2d');
+function drawMM(){const s=192,k=s/116,X=x=>(x+58)*k,Z=z=>(z+58)*k;mg.clearRect(0,0,s,s);mg.fillStyle='#9bd77a';mg.fillRect(0,0,s,s);
+ mg.fillStyle='#f2e2a8';mg.fillRect(0,Z(44),s,s);mg.fillStyle='#e8d6a0';mg.fillRect(0,Z(-1.5),s,3*k);mg.fillRect(X(-1.5),0,3*k,s);
+ mg.fillStyle='#c9a98a';rects.forEach(r=>mg.fillRect(X(r.x),Z(r.z),r.w*k,r.d*k));mg.fillStyle='#3aa0e8';mg.fillRect(X(pond.x),Z(pond.z),pond.w*k,pond.d*k);
+ mg.fillStyle='#ffd1e8';mg.fillRect(X(arena.x),Z(arena.z),arena.w*k,arena.d*k);
+ const dot=(x,z,c,r)=>{mg.fillStyle=c;mg.beginPath();mg.arc(X(x),Z(z),r,0,7);mg.fill()};
+ for(const [u,r] of RP)dot(r.x,r.z,'#2a7fff',5);if(RP.size==0)bots.forEach(b=>dot(b.x,b.z,'#8a8',3));
+ mg.strokeStyle='#fff';mg.lineWidth=2;dot(P.x,P.z,'#f33',6);mg.beginPath();mg.arc(X(P.x),Z(P.z),6,0,7);mg.stroke()}
+// ===== 更新
+let lastHud='',mmT=0,lastCoins=S.coins,lastLv=0;
+function driveUpd(dt,mvOn,ax,ay,mx,mz){const mag=Math.min(1,Math.hypot(ax,ay));
+ if(mvOn){let d=Math.atan2(mx,mz)-car.h;d=Math.atan2(Math.sin(d),Math.cos(d));car.h+=Math.max(-2.6*dt,Math.min(2.6*dt,d));car.v+=(14*mag-car.v)*Math.min(1,dt*1.5)}
+ else car.v+=(0-car.v)*Math.min(1,dt*2.5);
+ car.x+=Math.sin(car.h)*car.v*dt;car.z+=Math.cos(car.h)*car.v*dt;car.x=Math.max(-B,Math.min(B,car.x));car.z=Math.max(-B,Math.min(B,car.z));
+ for(const r of rects)block(car,r,1.7);for(const t of trees){const d=Math.hypot(car.x-t.x,car.z-t.z);if(d<2.2){car.x=t.x+(car.x-t.x)/d*2.2;car.z=t.z+(car.z-t.z)/d*2.2;car.v*=.5}}
+ car.g.position.set(car.x,0,car.z);car.g.rotation.y=car.h;P.x=car.x;P.z=car.z;P.y=0;P.g.position.set(P.x,0,P.z)}
+function update(dt){
+ let ax=0,ay=0;
+ if(S.coins>lastCoins)S.earn=(S.earn||0)+S.coins-lastCoins;lastCoins=S.coins;const lv=lvOf();if(lv!=lastLv){if(lastLv&&lv>lastLv){toast('⭐ レベルアップ! Lv'+lv);sfx.ok()}lastLv=lv;sendHi()}wxUpdate(dt);
+ if(joy){const dx=joy.x-joy.sx,dy=joy.y-joy.sy,l=Math.hypot(dx,dy);if(l>8){const k=Math.min(l,55)/55;ax=dx/l*k;ay=dy/l*k}}
+ if(!panelOpen){if(keys.ArrowLeft||keys.a)ax=-1;if(keys.ArrowRight||keys.d)ax=1;if(keys.ArrowUp||keys.w)ay=-1;if(keys.ArrowDown||keys.s)ay=1}
+ if(keys.q)yaw+=dt*2;if(keys.e)yaw-=dt*2;
+ const mvOn=Math.hypot(ax,ay)>.1,c=Math.cos(yaw),s=Math.sin(yaw),mx=c*ax+s*ay,mz=-s*ax+c*ay;
+ if(buff>0)buff-=dt;if(partyT>0)partyT-=dt;
+ if(mode=='fish'&&mvOn)mode='walk';
+ if((mode=='walk'||mode=='game')&&!panelOpen&&mvOn){const sp=(P.board?10:7)*(buff>0?1.35:1);P.x+=mx*sp*dt;P.z+=mz*sp*dt;turn(P.g,Math.atan2(mx,mz),dt)}
+ if(mode=='fish')turn(P.g,fs.face,dt);
+ if(mode=='drive')driveUpd(dt,mvOn&&!panelOpen,ax,ay,mx,mz);
+ else if(mode!='balloon'){
+  P.x=Math.max(-B,Math.min(B,P.x));P.z=Math.max(-B,Math.min(B,P.z));
+  if(mode=='game'&&G&&G.k!='race'&&G.k!='tower')arenaClamp();
+  if(!(mode=='game'&&G&&G.k=='race')){for(const r of rects)block(P,r,.6);for(const t of trees){const d=Math.hypot(P.x-t.x,P.z-t.z);if(d<1.1){P.x=t.x+(P.x-t.x)/d*1.1;P.z=t.z+(P.z-t.z)/d*1.1}}}
+  for(const b of boxes)if(P.y<b.h-.45)block(P,b,.35);
+  const fl=floorAt(P.x,P.z,P.y);
+  if(P.y>fl+.001||P.vy>0){P.vy-=22*dt;P.y+=P.vy*dt}
+  if(P.y<=fl&&P.vy<=0){P.y=fl;P.vy=0}
+  if(P.y>=10&&Math.hypot(P.x-PG.x,P.z-PG.z)<7&&!(S.m.top)){mis('top');toast('🚩 てっぺん 到達!');sfx.ok()}}
+ if(mode=='balloon'){bal.t+=dt;const a=bal.t*.32;let hy=Math.max(.5,Math.min(16,bal.t*4,(22-bal.t)*4));
+  const f=Math.min(1,bal.t/3),bx=12+(Math.cos(a)*28-28)*f,bz=-14+Math.sin(a)*28*f;
+  balloon.position.set(bx,hy-.5,bz);P.x=bx;P.z=bz;P.y=hy;P.g.rotation.y+=dt;if(bal.t>22){balloon.position.set(12,0,-14);P.x=12;P.z=-11;P.y=0;mode='walk'}}
+ C.bars.forEach(b=>{b.a+=b.sp*dt;b.m.rotation.y=b.a});
+ if(mode=='game'&&G){G.t+=dt;G.mv=mvOn;GAMES[G.k].upd(dt)}
+ if(P.sayT>0){P.sayT-=dt;if(P.sayT<=0)P.say=''}
+ const grounded=P.y<=floorAt(P.x,P.z,P.y)+.05;
+ P.g.userData.deck.visible=P.board&&mode!='drive';P.g.userData.deck.rotation.x=(P.board&&!grounded)?P.g.userData.deck.rotation.x+dt*10:0;
+ if(mode!='drive')P.g.position.set(P.x,P.y,P.z);anim(P.g,mvOn&&grounded&&mode!='drive'?1:0,dt,mode=='fish');
+ P.g.userData.tag.userData.set((S.name||'あなた')+' Lv'+lvOf(),mode=='fish'&&fs.ph=='bite'?'❗':P.say);
+ if(P.pet)petFollow(P,P.pet,dt,P.g.rotation.y);
+ if(mode=='fish'){fs.t-=dt;if(fs.t<=0){if(fs.ph=='wait'){fs.ph='bite';fs.t=.9;sfx.coin()}else{mode='walk';toast('逃げられた…🐟')}}}
+ bob.visible=line.visible=mode=='fish';
+ if(mode=='fish'){const by=fs.by+(fs.ph=='bite'?Math.sin(performance.now()/40)*.12:Math.sin(performance.now()/400)*.04);bob.position.set(fs.bx,by,fs.bz);
+  const a=lineG.attributes.position.array;a[0]=P.x;a[1]=P.y+1.5;a[2]=P.z;a[3]=fs.bx;a[4]=by;a[5]=fs.bz;lineG.attributes.position.needsUpdate=true}
+ // 他プレイヤー(オンライン)
+ for(const [u,r] of RP){const k=Math.min(1,dt*10);r.x+=(r.tx-r.x)*k;r.z+=(r.tz-r.z)*k;r.y+=(r.ty-r.y)*k;r.g.position.set(r.x,r.y,r.z);turn(r.g,r.ry,dt);anim(r.g,r.mv,dt,r.f);
+  if(r.st>0){r.st-=dt;if(r.st<=0)r.say=''}r.g.userData.tag.userData.set(r.label||r.name,r.say);if(r.pet)petFollow(r,r.pet,dt,r.ry);
+  if(performance.now()-r.last>12000)rpDel(u)}
+ NET.snd=(NET.snd||0)-dt;
+ if(NET.on&&NET.snd<=0){NET.snd=(mvOn||P.y>0||(mode=='drive'&&car.v>.5))?.11:1;sendNet({t:'s',x:+P.x.toFixed(2),z:+P.z.toFixed(2),y:+Math.min(P.y,15).toFixed(2),r:+P.g.rotation.y.toFixed(2),m:(mvOn||(mode=='drive'&&car.v>.5))?1:0,f:mode=='fish'?1:0})}
+ // bots(一人のとき)
+ const showBots=RP.size==0&&mode!='game';bots.forEach(b=>{if(b.g.visible!=showBots)b.g.visible=showBots});
+ if(showBots)for(const b of bots){b.w-=dt;
+  if(b.w<=0){if(partyT>0){b.tx=31+(Math.random()-.5)*10;b.tz=32+Math.random()*4;b.w=2;if(Math.random()<.3){b.say='おじゃまします!';b.st=2.5}}
+   else{b.tx=Math.max(-40,Math.min(40,b.x+(Math.random()-.5)*14));b.tz=Math.max(-40,Math.min(44,b.z+(Math.random()-.5)*14));b.w=1+Math.random()*3;if(Math.random()<.2){b.say=LINES[Math.random()*LINES.length|0];b.st=2.5}}}
+  const dx=b.tx-b.x,dz=b.tz-b.z,l=Math.hypot(dx,dz);b.mv=l>.3;if(b.mv){b.x+=dx/l*3.2*dt;b.z+=dz/l*3.2*dt;turn(b.g,Math.atan2(dx,dz),dt)}
+  for(const r of rects)block(b,r,.6);
+  b.g.position.set(b.x,0,b.z);anim(b.g,b.mv?1:0,dt);if(b.st>0){b.st-=dt;if(b.st<=0)b.say=''}b.g.userData.tag.userData.set(b.g.userData.name,b.say)}
+ const now=performance.now()/1000;
+ for(const b of bugs){if(b.t>0){b.t-=dt;if(b.t<=0)b.m.visible=true;continue}b.a+=(Math.random()-.5)*dt*6;b.x+=Math.cos(b.a)*1.2*dt;b.z+=Math.sin(b.a)*1.2*dt;
+  b.x=Math.max(6,Math.min(44,b.x));b.z=Math.max(-44,Math.min(-18,b.z));if(inR(b.x,b.z,pond,0))b.z=pond.z+pond.d+1;b.m.position.set(b.x,1+Math.sin(now*3+b.a)*.3,b.z)}
+ for(const k of coins){if(k.t>0){k.t-=dt;if(k.t<=0)k.m.visible=true;continue}k.m.rotation.z=now*3;k.m.position.y=1+Math.sin(now*2+k.x)*.2;
+  if(Math.hypot(P.x-k.x,P.z-k.z)<1.4&&P.y<2){k.m.visible=false;k.t=25;S.coins+=5;sfx.coin();sv()}}
+ pads.forEach((p,i)=>p.position.y=.15+Math.sin(now*1.5+i)*.03);
+ skyUpdate(dt);
+ const d=mode=='drive'?13:mode=='balloon'?12:9,cp=Math.cos(pitch),tx=P.x+Math.sin(yaw)*cp*d,ty=P.y+1.5+Math.sin(pitch)*d,tz=P.z+Math.cos(yaw)*cp*d,k=Math.min(1,dt*8);
+ cam.position.x+=(tx-cam.position.x)*k;cam.position.y+=(ty-cam.position.y)*k;cam.position.z+=(tz-cam.position.z)*k;
+ cam.lookAt(P.x,P.y+1.4,P.z);stars.position.copy(cam.position);
+ const n=near();let lab='ジャンプ';
+ if(mode=='fish')lab=fs.ph=='bite'?'今!!':'まって…';else if(mode=='game')lab=G&&G.k=='snow'?'雪玉!':G&&G.k=='tower'?'やめる':'ファイト!';else if(mode=='balloon')lab='🎈';else if(n)lab=n.l;
+ if($('act').textContent!=lab)$('act').textContent=lab;
+ let hud='⭐ '+S.coins+'　'+(dayK>.5?'☀️':'🌙')+(buff>0?'🌭':'')+(rainOn?'🌧':'')+'　'+(NET.on?'👥'+(RP.size+1)+'/15':'📴');
+ if(G)hud+=GAMES[G.k].hud();else if(mode=='drive')hud+='　🚗 '+Math.round(Math.abs(car.v)*3.6)+'km/h';
+ if(hud!=lastHud){$('hud').textContent=hud;lastHud=hud}
+ if(++mmT%6==0)drawMM()}
+let last=performance.now();
+function frame(t){const dt=Math.min(.05,(t-last)/1000);last=t;update(dt);R.render(scene,cam);requestAnimationFrame(frame)}
+cam.position.set(0,6,18);applyDeco();requestAnimationFrame(frame);
+if(!S.name)openName();else{netStart(1);toast('カイア島へようこそ!\n左:移動 右:カメラ 💬:チャット 🌐:ルーム',3500)}
+</script><script>
+// ===== 拡張: スマホ / フレンド / 駅 / タウンマップ / 操作設定
+var CS=(S.cs||6)/1000;
+(function(){
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const st=document.createElement('style');
+st.textContent='#ph{right:8px;top:calc(env(safe-area-inset-top,0px) + 58px);background:#8a6cff}#fd{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .5s;z-index:8}.ic{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ic button{border:0;border-radius:14px;padding:14px 4px;background:#eef1ff;font-size:14px;font-weight:bold}.row input[type=range]{width:55%}';
+document.head.appendChild(st);
+const ph=document.createElement('button');ph.className='b tb';ph.id='ph';ph.textContent='📱';document.body.appendChild(ph);
+const fd=document.createElement('div');fd.id='fd';document.body.appendChild(fd);
+ph.addEventListener('pointerdown',e=>{e.preventDefault();if(!panelOpen)openPhone()});
+let inv=null,fol=null;
+const tp=(x,z)=>{P.x=Math.max(-B,Math.min(B,x));P.z=Math.max(-B,Math.min(B,z));P.y=0;P.vy=0};
+const back='<button class="x" data-a="phone">スマホへ 戻る</button>';
+function openPhone(){panel('<h3>📱 スマホ　⭐'+S.coins+'　👑'+(S.crown||0)+'</h3><div class="ic"><button data-a="phq">📋 ミッション</button><button data-a="phg">🎮 ゲーム</button><button data-a="phd">👗 着替え</button><button data-a="php">🏠 ホームパーティー</button><button data-a="phf">👥 フレンド</button><button data-a="phm">🗺 地図</button><button data-a="pht">🚃 電車</button><button data-a="phk">📖 図鑑</button><button data-a="phc">📷 カメラ</button><button data-a="phe">🐾 ペット</button><button data-a="phpp">🛂 パスポート</button><button data-a="phz">❄️ 季節</button><button data-a="pha">🏙 エリア</button><button data-a="phs">⚙️ 操作</button></div>'+(inv?'<button class="x g" data-a="phG">📣 '+esc(inv.n)+'の 召集に いく</button>':'')+'<button class="x" data-a="close">閉じる</button>');ph.textContent='📱'}
+A.phone=openPhone;
+// フレンド: 追加するとフォロー/召集が使える
+A.phf=()=>{const fr=S.fr=S.fr||{};let h='<h3>👥 フレンド</h3>';
+ if(!RP.size)h+='<p style="font-size:13px">いまルームに 他の人は いないよ。🌐でルームをえらぶと 会えるよ。</p>';
+ for(const [u,r] of RP){const f=fr[r.name];h+=`<div class="row"><span>${esc(r.name)}${f?' ⭐':''}</span><span><button data-a="phA" data-u="${u}">${f?'💕':'＋'}</button> <button data-a="phT" data-u="${u}">📍</button> <button data-a="phF" data-u="${u}">${fol==u?'ストップ':'付いてく'}</button></span></div>`}
+ const off=Object.keys(fr).filter(n=>![...RP.values()].some(r=>r.name==n));
+ if(off.length)h+='<h3>オフライン</h3>'+off.map(n=>`<div class="row"><span>${esc(n)}</span><span>💤</span></div>`).join('');
+ h+='<p style="font-size:12px;color:#666">＋フレンド追加　💕ハート　📍傍へ　付いてく=フォロー(フレンドのみ)</p><button class="x g" data-a="phC">📣 フレンドを召集</button>'+back;panel(h)};
+A.phA=d=>{const r=RP.get(d.u);if(!r)return;if(S.fr[r.name]){sendNet({t:'h',to:d.u});S.hearts++;mis('heart');toast('💕 ハートを送った!',1000);sfx.coin()}else{S.fr[r.name]=1;sv();toast('⭐ '+r.name+'と フレンドになった!');sfx.ok()}A.phf()};
+const needF=r=>{if(!S.fr||!S.fr[r.name]){toast('フレンドになってから 使えるよ');sfx.ng();return 1}};
+A.phT=d=>{const r=RP.get(d.u);if(!r||needF(r)||mode!='walk')return;tp(r.x+1.5,r.z);A.close();toast('📍 '+r.name+'の 傍へ!')};
+A.phF=d=>{const r=RP.get(d.u);if(!r||needF(r))return;fol=fol==d.u?null:d.u;toast(fol?'👣 '+r.name+'に 付いていく\n(スティックで 解除)':'フォローをやめた');A.close()};
+A.phC=()=>{if(!NET.on){toast('オンラインのときだけ 使えるよ');return}sendNet({t:'pt',x:P.x,z:P.z});A.close();toast('📣 フレンドを召集!')};
+A.phG=()=>{if(inv&&mode=='walk'){tp(inv.x+1.5,inv.z);inv=null;A.close();toast('📣 召集に いった!')}};
+const om=onMsg;onMsg=function(d){if(d&&d.t=='pt'&&d.u!==NET.uid&&typeof d.u=='string'){const r=RP.get(d.u);if(r&&S.fr&&S.fr[r.name]){inv={n:r.name,x:num(d.x),z:num(d.z)};toast('📣 '+r.name+'が 召集!\n📱から いこう',3000);sfx.ok();ph.textContent='📱❗'}return}om(d)};
+setInterval(()=>{if(!fol)return;const r=RP.get(fol);if(!r||joy||mode!='walk'){fol=null;return}const dx=r.x-P.x,dz=r.z-P.z,l=Math.hypot(dx,dz);if(l>2.6){P.x+=dx/l*.32;P.z+=dz/l*.32;P.ry=Math.atan2(dx,dz)}},50);
+// タウンマップ
+const TW=[['🌳広場',0,8],['🎮ゲームセンター',25,2],['📚学校',-22,-10],['👗ファッション',-26,20],['🏠マイハウス',31,31],['🎣池',17,-26],['🎡遊び場',-5,30],['🎤ステージ',-4,-34],['🏁障害物競走',-44,-42],['🗼無限の塔',44,6],['🛹ボード場',-40,27],['🏖海',0,50]];
+A.phm=()=>panel('<h3>🗺 タウンマップ</h3><div class="ic">'+TW.map((t,i)=>`<button data-a="phw" data-i="${i}">${t[0]}</button>`).join('')+'</div>'+back);
+A.phw=d=>{if(mode!='walk')return;const t=TW[+d.i];ride(t[1],t[2],'ワープ… ✨');};
+// 電車
+const ST=[['広場駅',14,7],['学校駅',-40,-20],['池駅',44,-34],['海駅',30,46]];
+ST.forEach(([n,x,z],i)=>{scene.add(mk(new THREE.BoxGeometry(10,.35,4),M(0xd8d0c0),x,.18,z,false),mk(new THREE.BoxGeometry(10.4,.3,4.4),M(0x59b8ff),x,3.2,z,false),mk(new THREE.BoxGeometry(.25,3,.25),M(0x555555),x-4.8,1.6,z+1.8),mk(new THREE.BoxGeometry(.25,3,.25),M(0x555555),x+4.8,1.6,z+1.8),
+ mk(new THREE.BoxGeometry(10,2.4,3),M(i%2?0xffd23f:0xff6fa5),x,1.5,z-3.7),mk(new THREE.BoxGeometry(9,.7,3.1),M(0x9fd8ff),x,2,z-3.7,false));
+ rects.push({x:x-5,z:z-5.2,w:10,d:3});sign('🚃'+n,x,5.2,z,5);INT.push({x,z,r:3.6,l:'🚃電車',f:A.pht=()=>{}})});
+function openTrain(){panel('<h3>🚃 電車(無料)</h3><div class="ic">'+ST.map((s,i)=>`<button data-a="phR" data-i="${i}">🚉 ${s[0]}</button>`).join('')+'</div>'+back)}
+INT.slice(-4).forEach(o=>o.f=openTrain);A.pht=openTrain;
+A.phR=d=>{if(mode!='walk')return;const s=ST[+d.i];ride(s[1],s[2]+4,'🚃 ガタンゴトン…')};
+function ride(x,z,msg){A.close();fd.style.opacity=1;toast(msg,1400);snd(220,.6,'sawtooth',.05,330);fol=null;setTimeout(()=>{tp(x,z);fd.style.opacity=0;sfx.ok()},900)}
+// 操作設定
+function applyBtn(){const s=(S.bs||100)/100;['act','jmp','emo'].forEach(i=>{const e=$(i);e.style.transformOrigin='bottom right';e.style.transform='scale('+s+')'})}
+A.phs=()=>panel(`<h3>⚙️ 操作</h3><div class="row"><span>カメラ感度</span><input type="range" id="s1" min="3" max="12" value="${S.cs||6}"></div><div class="row"><span>ボタンの大きさ</span><input type="range" id="s2" min="80" max="140" value="${S.bs||100}"></div><div class="row"><span>ミニマップ</span><button data-a="phM">${$('mm').style.display=='none'?'表示':'隠す'}</button></div>`+back);
+A.phM=()=>{$('mm').style.display=$('mm').style.display=='none'?'':'none';A.phs()};
+$('box').addEventListener('input',e=>{if(e.target.id=='s1'){S.cs=+e.target.value;CS=S.cs/1000}else if(e.target.id=='s2'){S.bs=+e.target.value;applyBtn()}else return;sv()});
+applyBtn();window.kRide=ride;window.kTW=TW;window.kST=ST;
+})();
+</script>
+<script>
+// ===== マップ作り込み: 花・茂み・岩・街灯・ベンチ・桜・灯台・風車・ビーチ・遠くの島・雲 / スマホの地図
+(function(){
+let s=7;const r=()=>(s=s*16807%2147483647)/2147483647;
+const ok=(x,z,p=2)=>!rects.some(q=>inR(x,z,q,p))&&!inR(x,z,arena,p)&&!inR(x,z,stage,p)&&Math.hypot(x,z)>13.5&&Math.abs(z)>2.6&&Math.abs(x)>2.6&&!(z<-42&&z>-51)&&Math.hypot(x-PG.x,z-PG.z)>9&&!inR(x,z,{x:-47,z:29,w:14,d:14},p)&&Math.abs(x)<52&&z<44&&z>-52&&!(Math.abs(x-10)<7&&Math.abs(z-26)<8)&&!inR(x,z,{x:38,z:-8,w:14,d:14},p)&&!inR(x,z,{x:24,z:29,w:14,d:8},1)&&Math.hypot(x-12,z+14)>5;
+function inst(geo,col,n,fn){const m=new THREE.InstancedMesh(geo,M(0xffffff),n),d=new THREE.Object3D();let i=0,t=0;
+ while(i<n&&t++<n*40){const p=fn();if(!p)continue;d.position.set(p[0],p[1],p[2]);d.rotation.set(0,r()*6.28,0);d.scale.setScalar(p[3]||1);d.updateMatrix();m.setMatrixAt(i,d.matrix);m.setColorAt(i,new THREE.Color(col[r()*col.length|0]));i++}
+ m.count=i;m.receiveShadow=true;scene.add(m)}
+const cc=[];for(let i=0;i<28;i++){let x,z,t=0;do{x=(r()-.5)*100;z=(r()-.5)*90-2}while(!ok(x,z,3)&&t++<60);cc.push([x,z])}
+inst(new THREE.SphereGeometry(.17,6,5),[0xff6fa5,0xffd23f,0xffffff,0xb388ff,0xff8a3d],320,()=>{const c=cc[r()*cc.length|0],a=r()*6.28,d=r()*2;return[c[0]+Math.cos(a)*d,.16,c[1]+Math.sin(a)*d,.8+r()*.6]});
+inst(new THREE.SphereGeometry(.9,8,6),[0x3e9e43,0x4fb957,0x2f8a3a],45,()=>{const x=(r()-.5)*104,z=(r()-.5)*94-2;return ok(x,z,2)?[x,.45,z,.7+r()*.7]:0});
+inst(new THREE.DodecahedronGeometry(.6),[0x9a9a9a,0x8a8a8a,0xb0aaa0],24,()=>{const x=(r()-.5)*104,z=(r()-.5)*94-2;return ok(x,z,2)?[x,.3,z,.6+r()*.9]:0});
+function lamp(x,z){scene.add(mk(new THREE.CylinderGeometry(.08,.1,3.2,6),M(0x444444),x,1.6,z,false),mk(new THREE.SphereGeometry(.28,8,6),M(0xfff0b0,0xffcc55),x,3.3,z,false))}
+for(let x=-48;x<=48;x+=12)if(Math.abs(x)>14){lamp(x,2.6);lamp(x+6,-2.6)}
+for(let z=-36;z<=44;z+=10)if(Math.abs(z)>14){lamp(2.6,z);lamp(-2.6,z+5)}
+for(let k=0;k<8;k++){const a=(k+.5)*Math.PI/4,x=Math.cos(a)*13.8,z=Math.sin(a)*13.8,g=new THREE.Group();
+ g.add(mk(new THREE.BoxGeometry(2.2,.15,.7),M(0xa0522d),0,.55,0),mk(new THREE.BoxGeometry(2.2,.6,.12),M(0x8a4a22),0,.95,-.3),mk(new THREE.BoxGeometry(.12,.55,.6),M(0x333333),-.9,.28,0),mk(new THREE.BoxGeometry(.12,.55,.6),M(0x333333),.9,.28,0));
+ g.position.set(x,0,z);g.rotation.y=Math.atan2(-x,-z);scene.add(g)}
+[-34,-28,-18,-14].forEach(x=>{const g=new THREE.Group(),p=M(0xffb7d5);g.add(mk(new THREE.CylinderGeometry(.3,.4,2.4,6),M(0x7a4e2d),0,1.2,0),mk(new THREE.SphereGeometry(1.7,8,6),p,0,3.2,0),mk(new THREE.SphereGeometry(1.2,8,6),p,1.1,2.8,.4),mk(new THREE.SphereGeometry(1.2,8,6),p,-1,2.9,-.4));g.position.set(x,0,-9);scene.add(g)});
+const lh=new THREE.Group();for(let i=0;i<3;i++)lh.add(mk(new THREE.CylinderGeometry(1.5-i*.2,1.7-i*.2,3.6,10),M(i%2?0xffffff:0xe0605a),0,1.8+i*3.6,0));
+lh.add(mk(new THREE.CylinderGeometry(1,1,1.2,10),M(0xfff0b0,0xffdd66),0,11.4,0,false),mk(new THREE.ConeGeometry(1.4,1.2,10),M(0x333333),0,12.6,0));lh.position.set(-30,0,47);scene.add(lh);rects.push({x:-31.7,z:45.3,w:3.4,d:3.4});sign('灯台',-30,15,47,5);
+[-14,-6,4,12,20].forEach((x,i)=>scene.add(mk(new THREE.CylinderGeometry(.06,.06,2.4,6),M(0xeeeeee),x,1.2,47,false),mk(new THREE.ConeGeometry(1.6,.7,10),M([0xff6fa5,0x59b8ff,0xffd23f,0x7be07b,0xff8a3d][i]),x,2.6,47)));
+sign('ビーチ',4,5,47,5);
+const wmG=new THREE.Group();wmG.add(mk(new THREE.CylinderGeometry(1.4,2.2,6,8),M(0xf5e6c8),0,3,0),mk(new THREE.ConeGeometry(2.1,2.2,8),M(0xc0392b),0,7,0));
+const bl=new THREE.Group();bl.position.set(0,5.6,2);for(let i=0;i<4;i++){const h=new THREE.Group();h.add(mk(new THREE.BoxGeometry(.6,4.2,.12),M(0xffffff),0,2.4,0,false));h.rotation.z=i*Math.PI/2;bl.add(h)}
+wmG.add(bl);wmG.position.set(-44,0,16);scene.add(wmG);rects.push({x:-45.5,z:14.5,w:3,d:3});sign('風車',-44,10,16,5);
+[[-95,-30,10],[100,10,14],[70,-90,12],[-80,85,9],[20,120,11]].forEach(([x,z,k])=>{const g=new THREE.Group();g.add(mk(new THREE.CylinderGeometry(k,k*1.15,2,12),M(0xf2e2a8),0,.2,0,false),mk(new THREE.ConeGeometry(k*.8,k*.9,10),M(0x4fb957),0,k*.55+1,0,false));g.position.set(x,0,z);scene.add(g)});
+const cl=[];for(let i=0;i<14;i++){const g=new THREE.Group(),m=new THREE.MeshLambertMaterial({color:0xffffff,transparent:true,opacity:.85});
+ for(let j=0;j<4;j++){const b=new THREE.Mesh(new THREE.SphereGeometry(3+r()*2,8,6),m);b.position.set(j*3.5-5,r()*1.5,r()*3);b.scale.y=.6;g.add(b)}
+ g.position.set((r()-.5)*220,34+r()*12,(r()-.5)*220);scene.add(g);cl.push(g)}
+(function lp(){cl.forEach(c=>{c.position.x+=.02;if(c.position.x>120)c.position.x=-120});bl.rotation.z+=.015;requestAnimationFrame(lp)})();
+// ===== スマホ: 地図(タップでワープ)
+const K=300/116,X=v=>(v+58)*K,back='<button class="x" data-a="phone">スマホへ 戻る</button>';
+const POI=()=>kTW.map(t=>({e:Array.from(t[0])[0],n:t[0].slice(Array.from(t[0])[0].length),x:t[1],z:t[2],go:()=>kRide(t[1],t[2],'ワープ… ✨')})).concat(kST.map(t=>({e:'🚉',n:t[0].replace('駅',''),x:t[1],z:t[2],go:()=>kRide(t[1],t[2]+4,'🚃 ガタンゴトン…')})));
+function draw(c){const x=c.getContext('2d');x.fillStyle='#2a8fdc';x.fillRect(0,0,300,300);x.fillStyle='#7ec850';x.fillRect(X(-55),X(-55),110*K,110*K);x.fillStyle='#f2e2a8';x.fillRect(X(-55),X(44),110*K,11*K);
+ x.fillStyle='#e8d6a0';x.fillRect(X(-50),X(-1.5),100*K,3*K);x.fillRect(X(-1.5),X(-39),3*K,86*K);
+ x.fillStyle='#e9a0c0';rects.forEach(q=>x.fillRect(X(q.x),X(q.z),q.w*K,q.d*K));
+ x.fillStyle='#d9d2c3';x.beginPath();x.arc(X(0),X(0),12*K,0,7);x.fill();x.fillStyle='#3aa0e8';x.fillRect(X(pond.x),X(pond.z),pond.w*K,pond.d*K);
+ x.fillStyle='#ffd1e8';x.fillRect(X(arena.x),X(arena.z),arena.w*K,arena.d*K);x.fillStyle='#c99a6b';x.fillRect(X(stage.x),X(stage.z),stage.w*K,stage.d*K);
+ x.fillStyle='#ffd23f';x.fillRect(X(C.x0),X(C.z-2.5),C.L*K,5*K);x.fillStyle='#b8a0ff';x.beginPath();x.arc(X(PG.x),X(PG.z),6*K,0,7);x.fill();x.fillStyle='#9a9a9a';x.fillRect(X(-47),X(29),14*K,14*K);
+ x.textAlign='center';POI().forEach(p=>{x.font='17px sans-serif';x.fillStyle='#000';x.fillText(p.e,X(p.x),X(p.z)+6);x.font='bold 9px sans-serif';x.lineWidth=3;x.strokeStyle='#fff';x.strokeText(p.n,X(p.x),X(p.z)+18);x.fillText(p.n,X(p.x),X(p.z)+18)});
+ x.fillStyle='#ffe14a';RP.forEach(q=>{x.beginPath();x.arc(X(q.x),X(q.z),4,0,7);x.fill()});
+ x.strokeStyle='#fff';x.lineWidth=2.5;x.fillStyle='#ff3355';x.beginPath();x.arc(X(P.x),X(P.z),5.5,0,7);x.fill();x.stroke();x.beginPath();x.moveTo(X(P.x),X(P.z));x.lineTo(X(P.x)+Math.sin(P.ry)*12,X(P.z)+Math.cos(P.ry)*12);x.stroke()}
+A.phm=()=>{panel('<h3>🗺 タウンマップ</h3><canvas id="wm" width="300" height="300" style="width:100%;border-radius:12px;touch-action:manipulation"></canvas><p style="font-size:12px;color:#666;margin:6px 0 0">アイコンを タップでワープ 🔴=自分 🟡=他の人</p>'+back);draw($('wm'))};
+setInterval(()=>{const c=$('wm');if(c&&c.offsetParent)draw(c)},500);
+$('box').addEventListener('click',e=>{if(e.target.id!='wm'||mode!='walk')return;const q=e.target.getBoundingClientRect(),px=(e.clientX-q.left)/q.width*300,py=(e.clientY-q.top)/q.height*300;
+ let b=null,bd=26;POI().forEach(p=>{const d=Math.hypot(X(p.x)-px,X(p.z)-py);if(d<bd){bd=d;b=p}});if(b)b.go();else toast('アイコンを タップしてね',900)});
+})();
+</script>
+<script>
+// ===== 初期版「一緒に遊ぼう」を参考にした追加: スマホの各アプリ / クラウン / ピザ配達 / 図鑑
+(function(){
+A.phq=()=>openMis();A.phg=()=>openGC();A.phd=()=>openDress();A.php=()=>{A.close();homeParty()};
+A.phk=()=>{const row=(n,e,c)=>`<span style="display:inline-block;width:48%;font-size:13px;margin:2px 0">${c?e+n+' ×'+c:'❓？？？'}</span>`;
+ let h='<h3>📖 図鑑</h3><b>🎣 魚</b><div>';[...FT.pond,...FT.sea].forEach(f=>h+=row(f[0],f[1],S.fish[f[0]]));
+ h+='</div><b style="display:block;margin-top:8px">🦋 虫</b><div>';BUGS.forEach(b=>h+=row(b[0],'🐛',S.bug[b[0]]));
+ panel(h+'</div><button class="x" data-a="phone">スマホへ戻る</button>')};
+// クラウン: ゲームの結果で貯まり、10個ごとにスターのごほうび
+const f0=finish;finish=function(ok){const had=G&&!G.done,o=S.crown||0;f0.apply(this,arguments);
+ if(had){S.crown=o+(ok?3:1);if(Math.floor(S.crown/10)>Math.floor(o/10)){S.coins+=50;setTimeout(()=>{toast('👑 クラウンレベルアップ!\n+50スター');sfx.ok()},2200)}sv()}};
+// ピザ配達(はじめのお金かせぎ)
+MIS.push(['pizza',1,'ピザを配達する']);
+let dv=null;const dm=mk(new THREE.CylinderGeometry(.7,.7,14,10),new THREE.MeshLambertMaterial({color:0xffe14a,emissive:0xffaa00,transparent:true,opacity:.5}),0,7,0,false);dm.visible=false;scene.add(dm);
+npc('ピザ屋',-11,10,'🎩','#e0605a','🍕ピザ配達',()=>{if(dv){toast('🍕 配達中!\n'+dv.n+'へ 届けよう');return}
+ const t=kTW[Math.random()*kTW.length|0];dv={n:t[0],x:t[1],z:t[2]};dm.position.set(dv.x,7,dv.z);dm.visible=true;toast('🍕 '+t[0]+'へ ピザを届けよう!\n光の柱が目印・📱地図でも確認',3200)});
+setInterval(()=>{if(dv&&mode=='walk'&&Math.hypot(P.x-dv.x,P.z-dv.z)<4){S.coins+=60;mis('pizza');sv();toast('🍕 配達完了! +60スター');sfx.coin();dv=null;dm.visible=false}},300);
+})();
+</script>
+<script>
+// ===== 2021年版を意識した追加: カメラ(8月) / ペットのお世話(8月) / パスポート(夏) / ペット合成・だるまさんが転んだ(10月) / 雪の島・花火(12月)
+(function(){
+const back='<button class="x" data-a="phone">スマホへ戻る</button>',fdv=$('fd');
+// --- カメラ
+A.phc=()=>{A.close();setTimeout(()=>{R.render(scene,cam);const u=R.domElement.toDataURL('image/png'),a=document.createElement('a');a.href=u;a.download='kaia-'+Date.now()+'.png';document.body.appendChild(a);a.click();a.remove();
+ fdv.style.transition='none';fdv.style.background='#fff';fdv.style.opacity=.9;setTimeout(()=>{fdv.style.transition='opacity .5s';fdv.style.opacity=0;fdv.style.background='#000'},80);snd(1200,.08,'square',.05);toast('📷 写真を保存したよ!',1400)},150)};
+// --- ペットのお世話と合成
+PETS.fox={n:'狐',e:'🦊',c:0xe8742a,ear:1};PETS.bear={n:'熊',e:'🐻',c:0x8a5a3b,ear:2};PETS.pan={n:'パンダ',e:'🐼',c:0xf0f0f0,ear:2};
+const PL=k=>{S.pc=S.pc||{};return S.pc[k]=S.pc[k]||{lv:1,xp:0}},need=l=>30*l;
+A.phe=()=>{const k=S.pet;let h='<h3>🐾 ペットのお世話</h3>';
+ if(!k||!PETS[k])h+='<p style="font-size:13px">ペットがいないよ。ペット屋で迎えよう!</p>';
+ else{const p=PL(k);h+=`<div style="font-size:34px;text-align:center">${PETS[k].e}</div><div style="text-align:center;font-weight:bold">${PETS[k].n}　Lv.${p.lv}${p.lv>=5?'(MAX)':''}</div><div style="text-align:center;font-size:13px">なつき度 ${p.xp}/${need(p.lv)}</div>`+(p.lv<5?'<button class="x g" data-a="phfe">🍖 ごはん(10⭐)</button>':'')}
+ const mx=(S.pets||[]).filter(q=>PETS[q]&&PL(q).lv>=5);
+ panel(h+`<h3>✨ ペット合成</h3><div style="font-size:12px">Lv.MAXのペットを2匹そろえると、新しい子に会えるよ(${mx.length}/2)</div>`+(mx.length>=2?'<button class="x y" data-a="phco">✨ 合成する</button>':'')+back)};
+A.phfe=()=>{const k=S.pet;if(!k)return;if(S.coins<10){toast('スターが足りない');sfx.ng();return}S.coins-=10;const p=PL(k);p.xp+=10;if(p.xp>=need(p.lv)){p.xp=0;p.lv++;toast('🎉 '+PETS[k].n+'が Lv.'+p.lv+'になった!');sfx.ok()}else sfx.coin();sv();A.phe()};
+A.phco=()=>{const mx=(S.pets||[]).filter(q=>PETS[q]&&PL(q).lv>=5);if(mx.length<2)return;S.pets=S.pets.filter(q=>q!=mx[0]&&q!=mx[1]);
+ const c=['fox','bear','pan'].filter(q=>!S.pets.includes(q)),n=c.length?c[Math.random()*c.length|0]:null;
+ if(n){S.pets.push(n);setPet(n);toast('✨ 合成せいこう!\n'+PETS[n].e+' '+PETS[n].n+'が 仲間になった!',2600)}else{S.coins+=200;toast('✨ 合成ボーナス +200スター')}sfx.ok();sv();A.close()};
+// --- パスポート(行った場所にスタンプ)
+setInterval(()=>{if(mode!='walk')return;S.pp=S.pp||{};kTW.forEach(t=>{if(!S.pp[t[0]]&&Math.hypot(P.x-t[1],P.z-t[2])<6){S.pp[t[0]]=1;sv();const n=Object.keys(S.pp).length;toast('🛂 スタンプゲット!\n'+t[0]+'('+n+'/'+kTW.length+')');sfx.coin();
+ if(n==kTW.length&&!S.ppd){S.ppd=1;S.coins+=200;setTimeout(()=>toast('🛂 全スタンプ達成! +200スター'),2300)}}})},700);
+A.phpp=()=>{S.pp=S.pp||{};panel('<h3>🛂 パスポート</h3><div style="font-size:12px;margin-bottom:6px">島のあちこちに行くとスタンプがたまるよ</div>'+kTW.map(t=>`<div class="row"><span>${t[0]}</span><span>${S.pp[t[0]]?'✅':'⬜'}</span></div>`).join('')+back)};
+// --- だるまさんが転んだ(2021年10月に追加されたミニゲーム風)
+GAMES.light={start(){G.ph=0;G.pt=2.5;G.gr=0;G.doll=mkDoll(0x7be07b);G.doll.position.set(arena.x+arena.w-1.5,0,AC0.z);P.x=arena.x+1.5;P.z=AC0.z;P.y=0;P.vy=0;toast('🚦 だるまさんが転んだ!\n🟢の間に進んで 🔴で止まれ!\nゴールは奥',3200)},
+ upd(dt){G.pt-=dt;if(G.pt<=0){G.ph^=1;G.pt=G.ph?1.6+Math.random()*1.8:2+Math.random()*2.2;G.gr=.45;G.doll.children[0].material.color.set(G.ph?0xff4444:0x7be07b);sfx.coin()}
+  if(G.ph){G.gr-=dt;if(G.gr<0&&G.mv){sfx.ng();finish(false,0,'🔴 動いてしまった…');return}}
+  arenaClamp();if(P.x>arena.x+arena.w-3.2){finish(true,1,'🏁 ゴール!',40);return}if(G.t>45)finish(false,0,'⏰ 時間切れ')},
+ hud(){return G.ph?'　🔴 止まれ!':'　🟢 進め!'},end(){scene.remove(G.doll)}};
+const og=openGC;openGC=function(){og();const b=$('box').querySelector('[data-g="tower"]');if(b)b.insertAdjacentHTML('beforebegin','<button class="x o" data-a="go" data-g="light">🚦 だるまさんが転んだ</button>')};
+// --- 冬の島(12月アップデート風): 雪・白い地面・クリスマスツリー / 花火屋
+const mkG=(a,b)=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.fillStyle=a;x.fillRect(0,0,64,64);x.fillStyle=b;x.fillRect(0,0,32,32);x.fillRect(32,32,32,32);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(55,55);t.magFilter=THREE.NearestFilter;return t};
+const gG=ground.material.map,gW=mkG('#f2f7ff','#e2ecf8');
+const sn=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(new Float32Array(900),3)),new THREE.PointsMaterial({color:0xffffff,size:.28,transparent:true,opacity:.9,depthWrite:false}));sn.frustumCulled=false;scene.add(sn);
+const sp=sn.geometry.attributes.position.array;for(let i=0;i<300;i++){sp[i*3]=Math.random()*60-30;sp[i*3+1]=Math.random()*20;sp[i*3+2]=Math.random()*60-30}
+const xm=new THREE.Group();xm.add(mk(new THREE.CylinderGeometry(.4,.5,1.2,8),M(0x7a4e2d),0,.6,0));[[3,3.4,1.6],[2.4,2.8,3.6],[1.7,2.2,5.5]].forEach(([r,h,y])=>xm.add(mk(new THREE.ConeGeometry(r,h,10),M(0x2f8a3a),0,y,0)));
+xm.add(mk(new THREE.SphereGeometry(.35,8,6),M(0xffe14a,0xffcc00),0,7.3,0,false));for(let i=0;i<16;i++){const a=i*2.4,h=1.6+i*.34,r=Math.max(.3,2.7-h*.38);xm.add(mk(new THREE.SphereGeometry(.14,6,5),M(0xffffff,[0xff3355,0xffd23f,0x59b8ff,0xff8aff][i%4]),Math.cos(a)*r,h,Math.sin(a)*r,false))}
+xm.position.set(-8,0,-7);scene.add(xm);rects.push({x:-9,z:-8,w:2,d:2});
+function winter(w){S.winter=w?1:0;ground.material.map=w?gW:gG;ground.material.needsUpdate=true;sn.visible=xm.visible=!!w;sv()}
+if(S.winter===undefined)S.winter=new Date().getMonth()==11?1:0;winter(S.winter);
+A.phz=()=>{winter(!S.winter);toast(S.winter?'❄️ 冬の島になった!':'🌸 いつもの島にもどった');A.phone()};
+const fws=[];function fire(){if(S.coins<20){toast('スターが足りない');sfx.ng();return}S.coins-=20;sv();const n=140,pos=new Float32Array(n*3),vel=[],col=[0xff6fa5,0xffd23f,0x59b8ff,0x7be07b,0xffffff][Math.random()*5|0],cx=P.x+(Math.random()-.5)*10,cz=P.z-8-Math.random()*6;
+ for(let i=0;i<n;i++){pos[i*3]=cx;pos[i*3+1]=16;pos[i*3+2]=cz;const a=Math.random()*6.28,b=Math.acos(2*Math.random()-1),v=5+Math.random()*3;vel.push([Math.sin(b)*Math.cos(a)*v,Math.cos(b)*v,Math.sin(b)*Math.sin(a)*v])}
+ const pt=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(pos,3)),new THREE.PointsMaterial({color:col,size:.55,transparent:true,depthWrite:false}));pt.frustumCulled=false;scene.add(pt);fws.push({pt,pos,vel,t:0});snd(220,.5,'sawtooth',.08,60);toast('🎆 たーまやー!',1200)}
+npc('花火屋',8,45.6,'🎩','#e0605a','🎆花火(20⭐)',fire);
+let lt=performance.now();(function lp(t){const dt=Math.min(.05,(t-lt)/1000);lt=t;
+ if(sn.visible){sn.position.set(P.x,0,P.z);for(let i=0;i<300;i++){sp[i*3+1]-=dt*3;if(sp[i*3+1]<0)sp[i*3+1]=20}sn.geometry.attributes.position.needsUpdate=true}
+ for(let k=fws.length-1;k>=0;k--){const f=fws[k];f.t+=dt;for(let i=0;i<f.vel.length;i++){f.vel[i][1]-=4*dt;f.pos[i*3]+=f.vel[i][0]*dt;f.pos[i*3+1]+=f.vel[i][1]*dt;f.pos[i*3+2]+=f.vel[i][2]*dt}f.pt.geometry.attributes.position.needsUpdate=true;f.pt.material.opacity=Math.max(0,1-f.t/2.6);if(f.t>2.6){scene.remove(f.pt);fws.splice(k,1)}}
+ requestAnimationFrame(lp)})(lt);
+})();
+</script>
+<script>
+// ===== 建物の中に入る: ドアの前に立つと「🚪入る」が出る。中は島の北東・上空に作った部屋(出口で外に戻る)
+(function(){
+const RX=38,RZ=-51,RW=14,RD=12,FY=12,CX=RX+RW/2,CZ=RZ+RD/2,fdv=$('fd'),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const base=new THREE.Group();base.userData.keep=1;scene.add(base);
+base.add(mk(new THREE.BoxGeometry(RW,.4,RD),M(0xf5e6c8),CX,FY-.2,CZ,false),mk(new THREE.BoxGeometry(RW,1.4,.3),M(0xffd9a8),CX,FY+.7,RZ),mk(new THREE.BoxGeometry(.3,1.4,RD),M(0xffd9a8),RX,FY+.7,CZ),mk(new THREE.BoxGeometry(.3,1.4,RD),M(0xffd9a8),RX+RW,FY+.7,CZ),
+ mk(new THREE.BoxGeometry(5.5,1.4,.3),M(0xffd9a8),RX+2.75,FY+.7,RZ+RD),mk(new THREE.BoxGeometry(5.5,1.4,.3),M(0xffd9a8),RX+RW-2.75,FY+.7,RZ+RD),mk(new THREE.BoxGeometry(3,.05,.9),M(0x8a5a3b),CX,FY+.03,RZ+RD-.5,false));
+boxes.push({x:RX,z:RZ,w:RW,d:RD,h:FY});
+const IN={},cols=[0xff6fa5,0x59b8ff,0xffd23f,0x7be07b,0xb388ff,0xff8a3d];
+const bx=(g,w,h,d,c,x,y,z,e)=>g.add(mk(new THREE.BoxGeometry(w,h,d),M(c,e),CX+x,FY+y,CZ+z));
+function mkIn(id,label,build,acts){const g=new THREE.Group();g.userData.keep=1;g.visible=false;scene.add(g);build(g);const t=mkTag(label);t.position.set(CX,FY+4.2,CZ-3);t.scale.set(6,3,1);g.add(t);
+ IN[id]={g,ints:acts.map(([x,z,l,f])=>{const o={x:CX+x,z:CZ+z,r:0,r0:3,l,f};INT.push(o);return o})}}
+mkIn('gc','🎮ゲームセンター',g=>{for(let i=0;i<6;i++){bx(g,1.5,2.4,1.1,cols[i],-5.5+i*2.2,1.2,-4.8);bx(g,1.1,.8,.1,0x9fffff,-5.5+i*2.2,1.8,-4.2,0x66cccc)}bx(g,3,.1,3,0xffd1e8,0,.05,0)},[[0,-1,'🎮ゲームを遊ぶ',()=>openGC()]]);
+mkIn('school','📚学校',g=>{bx(g,8,2.2,.2,0x2f6b4a,0,1.6,-5.7);for(let r=0;r<3;r++)for(let c=0;c<3;c++){bx(g,1.6,.8,.8,0xc99a6b,-3.6+c*3.6,.4,-3+r*2.2)}},[[0,-1.2,'📚授業を受ける',()=>startQuiz()]]);
+mkIn('fashion','👗ファッションセンター',g=>{[-4,0,4].forEach(x=>{bx(g,.12,2.2,3,0x888888,x,1.1,-4);for(let i=0;i<5;i++)bx(g,.5,1.1,.2,cols[(i+x+4)%6|0],x,1.2,-5+i*.5)});bx(g,3,2.4,.12,0xcfeaff,5,1.4,-5.7,0x335577)},[[0,0,'👗着替える',()=>openDress()]]);
+mkIn('house','🏠マイハウス',g=>{g.add(mk(new THREE.CylinderGeometry(2.6,2.6,.05,20),M(0xffb3cf),CX,FY+.03,CZ,false));bx(g,3,.7,2,0xb388ff,-4.5,.35,-3.5);bx(g,1,.2,.6,0xffffff,-5.5,.8,-3.5);bx(g,3.2,.9,1.2,0x59b8ff,3,.45,-4.4);bx(g,3.2,.8,.3,0x3a8fd8,3,1.1,-5);g.add(mk(new THREE.CylinderGeometry(.9,.9,.7,12),M(0xc99a6b),CX,FY+.35,CZ-.5))},
+ [[0,1.2,'🏠ホームパーティー',()=>homeParty()],[-4,0.5,'🛋デコ',()=>openDeco()]]);
+mkIn('guide','📋案内所',g=>{bx(g,6,1.2,1.2,0x7be0d0,0,.6,-3);bx(g,6,3,.2,0xffe08a,0,2.2,-5.7);g.add(mk(new THREE.SphereGeometry(.7,10,8),M(0x4fb957),CX+5,FY+.8,CZ-4.5))},[[0,-1,'📋ミッションを見る',()=>openMis()]]);
+const out={o:{x:CX,z:RZ+RD-1,r:0,r0:1.9,l:'🚪出る',f:()=>leave()}};INT.push(out.o);
+let cur=null,back=null;
+function fade(f){fdv.style.opacity=1;snd(330,.2,'sine',.05,220);setTimeout(()=>{f();fdv.style.opacity=0},450)}
+function setInt(id){for(const k in IN){IN[k].g.visible=k==id;IN[k].ints.forEach(o=>o.r=k==id?o.r0:0)}out.o.r=id?out.o.r0:0}
+function enter(id,bk){if(mode!='walk'||cur)return;fade(()=>{cur=id;back=bk;setInt(id);P.x=CX;P.z=RZ+RD-2.4;P.y=FY+.02;P.vy=0;P.ry=Math.PI})}
+window.kEnter=enter;function leave(){if(!cur)return;fade(()=>{cur=null;setInt(null);P.x=back.x;P.z=back.z;P.y=0;P.vy=0})}
+[['gc',18,-10,14,9],['school',-30,-26,16,12],['fashion',-32,12,12,9],['house',26,20,10,9],['guide',-10,-12,6,4]].forEach(([id,x,z,w,d])=>{const px=x+w/2;
+ INT.unshift({x:px,z:z+d+1,r:1.6,l:'🚪入る',f:()=>enter(id,{x:px,z:z+d+2.6})})});
+setInterval(()=>{if(!cur)return;if(P.y<FY-3){cur=null;setInt(null);return}P.x=clamp(P.x,RX+.8,RX+RW-.8);P.z=clamp(P.z,RZ+.8,RZ+RD-.5)},40);
+})();
+</script>
+<script>
+// ===== 追加: キャンプ場(滝・焚き火・魔法使い) / 橋渡りゲーム / ホームパーティーのテーマ選び+パーティースター
+(function(){
+// --- キャンプ場
+[[42,18,0xff6fa5],[47.5,19.5,0x59b8ff],[45.5,28,0xffd23f]].forEach(([x,z,c],i)=>{const t=mk(new THREE.ConeGeometry(2,2.6,4),M(c),x,1.3,z);t.rotation.y=Math.PI/4+i;scene.add(t);rects.push({x:x-1.4,z:z-1.4,w:2.8,d:2.8})});
+const fire=new THREE.Group();fire.add(mk(new THREE.CylinderGeometry(.9,1,.35,8),M(0x555555),0,.18,0,false),mk(new THREE.ConeGeometry(.55,1.5,6),M(0xff6a1a,0xff4400),0,1,0,false),mk(new THREE.ConeGeometry(.3,1,6),M(0xffd23f,0xffaa00),0,.9,0,false));
+fire.position.set(44.5,0,23);scene.add(fire);rects.push({x:43.6,z:22.1,w:1.8,d:1.8});
+for(let i=0;i<4;i++){const a=i*Math.PI/2+.4,l=mk(new THREE.CylinderGeometry(.35,.35,1.6,8),M(0x8a5a3b),44.5+Math.cos(a)*2.8,.4,23+Math.sin(a)*2.8);l.rotation.z=Math.PI/2;l.rotation.y=-a;scene.add(l)}
+scene.add(mk(new THREE.BoxGeometry(3,11,9),M(0x8a8a8a),53.5,5.5,25),mk(new THREE.BoxGeometry(.3,10,3.2),new THREE.MeshLambertMaterial({color:0x9fe0ff,emissive:0x2a6a9a,transparent:true,opacity:.75}),51.9,5.2,25,false),mk(new THREE.CylinderGeometry(3,3,.1,16),M(0x3aa0e8),49.8,.08,25,false));
+rects.push({x:51.5,z:20,w:4,d:10});sign('キャンプ場',45,6,21,6);
+npc('魔法使い',49.5,21.2,'🎓','#b388ff','✨ペット合成',()=>A.phe());
+let mc=0;INT.push({x:44.5,z:23,r:3.4,l:'🔥マシュマロを焼く',f:()=>{if(performance.now()-mc<15000){toast('もう少し 焼けるのを待ってね…');return}mc=performance.now();S.coins+=15;if(S.pet){const k=S.pet;S.pc=S.pc||{};const p=S.pc[k]=S.pc[k]||{lv:1,xp:0};if(p.lv<5)p.xp=Math.min(p.xp+5,30*p.lv-1)}sv();toast('🍡 おいしく焼けた! +15スター');sfx.coin()}});
+kTW.push(['⛺キャンプ場',45,19]);
+(function fl(t){fire.children[1].scale.y=1+Math.sin(t/90)*.18;fire.children[2].scale.y=1+Math.sin(t/70+1)*.25;requestAnimationFrame(fl)})(0);
+// --- 橋渡り(10月に追加された「Cross the Bridge」風・ガラスの橋)
+GAMES.bridge={start(){const x0=AC0.x,z0=arena.z+3.9;G.m=[];G.pl=[];const mp=(x,z,w,d,c)=>{const m=mk(new THREE.BoxGeometry(w,.3,d),M(c),x,2.85,z);scene.add(m);G.m.push(m);const b={x:x-w/2,z:z-d/2,w,d,h:3,br:1};boxes.push(b);return[m,b]};
+ mp(x0,arena.z+1.6,8,2.6,0xffd23f);for(let i=0;i<5;i++){const z=z0+i*2.8,r=Math.random()<.5?0:1;[-1.6,1.6].forEach((o,j)=>{const[m,b]=mp(x0+o,z,2.4,2.2,0x9fe8ff);G.pl.push({m,b,fake:j==r})})}
+ mp(x0,arena.z+17,8,1.6,0xffd23f);P.x=x0;P.z=arena.z+1.6;P.y=3.02;P.vy=0;toast('🌉 ガラスの橋!\n2枚のうち1枚は割れる。\n正しい方を選んで渡りきれ!',3400)},
+ upd(dt){for(const p of G.pl)if(p.fake&&!p.gone&&P.y>=2.9&&inR(P.x,P.z,p.b,-.1)){p.gone=1;scene.remove(p.m);const i=boxes.indexOf(p.b);if(i>=0)boxes.splice(i,1);sfx.ng()}
+  arenaClamp();if(P.y<1.5){finish(false,0,'💦 おちた!');return}if(P.z>arena.z+16.2&&P.y>2.9){finish(true,1,'🌉 渡りきった!',40);return}if(G.t>60)finish(false,0,'⏰ 時間切れ')},
+ hud(){return'　🌉 ガラスの橋'},end(){G.m.forEach(m=>scene.remove(m));for(let i=boxes.length-1;i>=0;i--)if(boxes[i].br)boxes.splice(i,1)}};
+const og=openGC;openGC=function(){og();const b=$('box').querySelector('[data-g="tower"]');if(b)b.insertAdjacentHTML('beforebegin','<button class="x o" data-a="go" data-g="bridge">🌉 ガラスの橋渡り</button>')};
+// --- ホームパーティー: 7つのテーマ+パーティースター
+const hp0=homeParty,TH=[['💬','トーク'],['🥐','ベーカリー'],['🏫','学校'],['☕','カフェ'],['🎮','ゲーム'],['🍳','料理'],['💃','ダンス']];
+homeParty=function(){if(partyT>0){toast('いまパーティー中だよ!');return}panel('<h3>🏠 ホームパーティー</h3><div style="font-size:12px;margin-bottom:6px">テーマをえらんでね(パーティースター: '+(S.pst||0)+')</div><div class="ic">'+TH.map((t,i)=>`<button data-a="pth" data-i="${i}">${t[0]} ${t[1]}</button>`).join('')+'</div><button class="x" data-a="close">やめる</button>')};
+A.pth=d=>{const t=TH[+d.i];A.close();hp0();toast('🏠 '+t[0]+t[1]+'パーティー開始!\n友達が集まってきたよ',2800);
+ for(let k=1;k<=5;k++)setTimeout(()=>{S.pst=(S.pst||0)+1+RP.size;sv()},k*5000);
+ setTimeout(()=>{const n=S.pst||0,r=n>=500?'🥇ゴールド':n>=100?'🥈シルバー':n>=10?'🥉ブロンズ':'';toast('🎉 パーティー終了!\nパーティースター '+n+(r?'\n'+r+'のネームタグ獲得!':''),3000);sfx.ok()},26000)};
+})();
+</script>
+<script>
+// ===== 調べた「一緒に遊ぼう」要素の追加: 出席ボーナス / 忘れられた島(宝探し・週末2倍) / 料理 / 黄金の回転木馬 / スマホにアイコン追加
+(function(){
+const D0=()=>new Date().toDateString(),wk=()=>{const d=new Date().getDay();return d==0||d==6};
+const dn=()=>{const d=new Date();return Math.round(new Date(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
+const back='<button class="x" data-a="phone">スマホへ 戻る</button>';
+MIS.push(['att',1,'出席ボーナスを うけとる'],['dig',1,'忘れられた島で お宝を ほる']);
+new MutationObserver(()=>{const ic=$('box').querySelector('.ic');if(ic)ic.querySelectorAll('[data-a=phe]').forEach(b=>b.remove());if(ic&&!ic.querySelector('[data-a=ptat]'))ic.insertAdjacentHTML('beforeend','<button data-a="ptat">📅 出席</button><button data-a="dgo">🏝 忘れられた島</button><button data-a="ptck">🍳 料理</button><button data-a="emz">😆 エモート</button><button data-a="chtg">💬 チャット</button>')}).observe($('box'),{childList:true});
+// --- 出席ボーナス(7日サイクル。1日あけるとリセット)
+const AT=[30,50,80,100,150,200,400];
+A.ptat=()=>{const a=S.att=S.att||{d:0,n:0},t=dn();if(a.d&&t-a.d>1)a.n=0;const ok=a.d!=t,n=(ok&&a.n>=7)?0:a.n;
+ let h='<h3>📅 出席ボーナス</h3><div style="font-size:12px;margin-bottom:6px">まいにち ログインして ごほうびGET!(1日あけると リセット)</div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">';
+ AT.forEach((v,i)=>h+=`<div style="text-align:center;border-radius:10px;padding:6px 0;font-size:12px;background:${i<n?'#d8f5d0':i==n&&ok?'#ffe3ef':'#f1f1f1'}">${i+1}日<br>${i<n?'✅':i==6?'🎁':'⭐'}<br>${v}</div>`);
+ panel(h+'</div>'+(ok?'<button class="x g" data-a="ptatc">今日のぶんを うけとる</button>':'<div style="font-size:13px;margin-top:8px">今日は うけとりずみ!また明日ね</div>')+back)};
+A.ptatc=()=>{const a=S.att,t=dn();if(!a||a.d==t)return;if(a.n>=7)a.n=0;const v=AT[a.n];a.n++;a.d=t;S.coins+=v;mis('att');sv();sfx.coin();toast('📅 出席 '+a.n+'日め! +'+v+'スター');A.ptat()};
+// --- 忘れられた島: キャプテン・ジャックの船で行く宝探し(本家は週末のみ→ここは毎日3回、週末は2倍)
+const DI=[['🦴','恐竜の化石',90],['💎','ダイヤモンド',150],['⛏','鉱石',35],['🪙','古いコイン',15],['🎁','宝箱',220]];let dg=null;
+A.dgo=()=>{const d=S.dg=S.dg||{d:'',n:0};if(d.d!=D0()){d.d=D0();d.n=0}
+ panel('<h3>🏝 忘れられた島</h3><div style="font-size:13px">キャプテン・ジャックの船で やってきた!<br>シャベルで ほって お宝を さがそう。'+(wk()?'<br><b style="color:#e0605a">🎉 週末ボーナス: ごほうび2ばい!</b>':'<br>週末は ごほうびが 2ばい!')+'<br>今日の のこり: '+(3-d.n)+'/3回</div>'+(d.n<3?'<button class="x g" data-a="dgs">🪏 ほりに いく(シャベル15)</button>':'')+'<button class="x o" data-a="dgc">🗂 みつけた お宝</button><button class="x" data-a="close">とじる</button>')};
+A.dgs=()=>{const d=S.dg;if(!d||d.n>=3)return;d.n++;mis('dig');sv();const g=Array(30).fill(null),put=i=>{let p;do p=Math.random()*30|0;while(g[p]!==null);g[p]=i};[4,1,0,0,2,2,2,3,3,3,3].forEach(put);dg={g,op:Array(30).fill(0),left:15,got:[]};dgr()};
+function dgr(){const m=wk()?2:1;let h='<h3>🏝 ほって ほって!</h3><div style="font-size:13px">🪏 のこり <b>'+dg.left+'</b>　⭐ '+dg.got.reduce((s,i)=>s+DI[i][2]*m,0)+'</div><div style="display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:6px">';
+ for(let i=0;i<30;i++){const o=dg.op[i],v=dg.g[i];h+=`<button data-a="dgd" data-i="${i}" style="aspect-ratio:1;border:0;border-radius:8px;font-size:20px;background:${o?(v!==null?'#fff3b0':'#d9c7a0'):'#b88a4a'}">${o?(v!==null?DI[v][0]:'·'):''}</button>`}
+ panel(h+'</div><button class="x y" data-a="dge">ここで おわる</button>')}
+A.dgd=d=>{const i=+d.i;if(!dg||dg.op[i]||dg.left<=0)return;dg.op[i]=1;dg.left--;const v=dg.g[i];
+ if(v!==null){dg.got.push(v);snd(880,.1,'square',.06,1320)}else snd(200,.05,'sine',.05);
+ if(dg.left<=0)A.dge();else dgr()};
+A.dge=()=>{if(!dg)return;const m=wk()?2:1,t=dg.got.reduce((s,i)=>s+DI[i][2]*m,0),n=dg.got.length;S.coins+=t;S.dgc=S.dgc||{};dg.got.forEach(i=>S.dgc[DI[i][1]]=(S.dgc[DI[i][1]]||0)+1);sv();dg=null;sfx.ok();
+ panel('<h3>🏝 おつかれさま!</h3><div style="font-size:15px;margin:8px 0">お宝 '+n+'こ みつけた!<br>⭐ +'+t+(m>1?'(週末2ばい)':'')+'</div>'+(S.dg.n<3?'<button class="x g" data-a="dgs">🪏 もういちど</button>':'')+'<button class="x" data-a="close">とじる</button>')};
+A.dgc=()=>panel('<h3>🗂 みつけた お宝</h3>'+DI.map(x=>`<div class="row"><span>${x[0]} ${x[1]}</span><b>×${(S.dgc||{})[x[1]]||0}</b></div>`).join('')+'<button class="x" data-a="dgo">もどる</button>');
+npc('キャプテン・ジャック',-12,-3,'🎩','#3a5f8f','🏝忘れられた島',()=>A.dgo());
+// --- 料理: 釣った魚を料理して2倍のスターに。ときどきごちそう効果(足が速くなる)
+const avail=f=>(S.fish[f[0]]||0)-((S.fc||{})[f[0]]||0);
+A.ptck=()=>{let h='<h3>🍳 料理</h3><div style="font-size:12px;margin-bottom:6px">釣った魚を 料理すると 2ばいの スターに!ときどき ごちそう効果✨</div>',any=0;
+ [...FT.pond,...FT.sea].forEach(f=>{const c=avail(f);if(c>0){any=1;h+=`<div class="row"><span>${f[1]} ${f[0]} ×${c}</span><button data-a="ptcc" data-n="${f[0]}">🍳 ${f[2]*2}⭐</button></div>`}});
+ panel(h+(any?'':'<div style="font-size:13px;padding:10px 0">魚が いないよ。🎣で つってきてね!</div>')+'<button class="x" data-a="bag">バッグへ 戻る</button>')};
+A.ptcc=d=>{const f=[...FT.pond,...FT.sea].find(x=>x[0]==d.n);if(!f||avail(f)<1)return;S.fc=S.fc||{};S.fc[f[0]]=(S.fc[f[0]]||0)+1;S.coins+=f[2]*2;S.cook=(S.cook||0)+1;
+ if(Math.random()<.3){buff=60;toast('✨ ごちそう! しばらく 足が速くなる',1800)}else toast('🍳 '+f[0]+'料理 できあがり! +'+f[2]*2+'スター',1500);sv();sfx.coin();A.ptck()};
+// --- 黄金の回転木馬(夜に光る本家の名所)
+const CX=-12,CZ=6,cg=new THREE.Group(),rot=new THREE.Group();
+cg.add(mk(new THREE.CylinderGeometry(3,3.2,.4,24),M(0xe8c14a,0x553300),0,.2,0),rot);
+rot.add(mk(new THREE.CylinderGeometry(.3,.3,3.6,8),M(0xffe08a,0x886600),0,2,0),mk(new THREE.ConeGeometry(3.4,1.4,24),M(0xff6fa5,0x441122),0,4.3,0));
+[0xff6fa5,0x59b8ff,0xffffff,0x7be07b,0xb388ff,0xffb347].forEach((c,i)=>{const a=i/6*Math.PI*2,h=new THREE.Group();h.add(mk(new THREE.BoxGeometry(.5,.9,1.3),M(c),0,1,0),mk(new THREE.SphereGeometry(.34,8,6),M(c),0,1.7,.55),mk(new THREE.CylinderGeometry(.06,.06,2.6,6),M(0xeeeeee),0,1.5,0,false));h.position.set(Math.cos(a)*2.1,0,Math.sin(a)*2.1);h.rotation.y=-a;rot.add(h)});
+const cl=new THREE.PointLight(0xffd27a,0,22);cl.position.set(0,4,0);cg.add(cl);cg.position.set(CX,0,CZ);scene.add(cg);rects.push({x:CX-3.2,z:CZ-3.2,w:6.4,d:6.4});sign('🎠ゴールデン回転木馬',CX,6.6,CZ,7);
+let rideT=0,rl=0;INT.push({x:CX,z:CZ+4.4,r:2.8,l:'🎠のる',f:()=>{if(Date.now()-rl<12e4){toast('🎠 もうすこし まってね');return}rl=Date.now();rideT=8;S.coins+=10;sv();toast('🎠 ぐるぐる〜♪ +10スター',2000);sfx.coin()}});
+let lt=performance.now();(function lp(t){const dt=Math.min(.1,(t-lt)/1000);lt=t;rideT=Math.max(0,rideT-dt);cl.intensity=(1-dayK)*1.6;rot.rotation.y+=(rideT>0?1.8:.35)*dt;rot.children.forEach((c,i)=>{if(c.isGroup)c.position.y=Math.sin(rot.rotation.y*3+i*1.3)*.35});requestAnimationFrame(lp)})(lt);
+// --- ペットのたまご(本家: ペットショップ店員から無料の卵→「欲求」をかなえてハート50で孵化)
+const DS=[['🍖','ごはん',6],['🛁','おふろ',6],['🎾','あそぶ',8],['😴','ねる',6],['🎈','風船に のりたい',10],['🎡','観覧車(遊び場)に いきたい',10]];
+const rb=rideBalloon;rideBalloon=function(){if(S.egg)S.egg.fl=1;return rb.apply(this,arguments)};
+A.egg=()=>{let e=S.egg;
+ if(!e&&!S.eggd){S.eggd=1;e=S.egg={h:0,t:{},fl:0};sv();toast('🥚 ペットショップの おねえさんから\nたまごを もらった!',2600);sfx.ok()}
+ if(!e){panel('<h3>🥚 ペットショップ</h3><div style="font-size:13px">たまごを もっていないよ。</div><button class="x g" data-a="eggb">🥚 ノーマルたまご(80⭐)</button><button class="x" data-a="close">とじる</button>');return}
+ let h='<h3>🥚 たまご</h3><div style="font-size:13px;margin-bottom:6px">「やりたいこと」を かなえて ハートを 50 ためると うまれるよ!</div><div style="background:#eee;border-radius:10px;height:16px;overflow:hidden"><div style="width:'+Math.min(100,e.h*2)+'%;height:100%;background:#ff6fa5"></div></div><div style="font-size:13px;margin:4px 0 6px">💕 '+e.h+' / 50</div>';
+ DS.forEach((d,i)=>{const w=Math.ceil(((e.t[i]||0)+45e3-Date.now())/1e3);h+=`<div class="row"><span>${d[0]} ${d[1]}</span>${w>0?'<small>あと'+w+'びょう</small>':`<button data-a="egd" data-i="${i}">+${d[2]}💕</button>`}</div>`});
+ panel(h+'<button class="x" data-a="close">とじる</button>')};
+A.eggb=()=>{if(S.egg)return;if(S.coins<80){toast('スターが足りない');sfx.ng();return}S.coins-=80;S.egg={h:0,t:{},fl:0};sv();A.egg()};
+A.egd=d=>{const e=S.egg,i=+d.i;if(!e||Date.now()-(e.t[i]||0)<45e3)return;
+ if(i==4&&!e.fl){toast('🎈 風船に のせて あげよう!\n(広場の エアバルーン)',2200);return}
+ if(i==5&&Math.hypot(P.x+5,P.z-30)>14){toast('🎡 遊び場の 近くへ つれていこう',2000);return}
+ if(i==4)e.fl=0;e.t[i]=Date.now();e.h+=DS[i][2];S.coins+=3;sfx.coin();
+ if(e.h>=50){const ks=Object.keys(PETS),un=ks.filter(k=>!S.pets.includes(k)),k=(un.length?un:ks)[Math.random()*(un.length||ks.length)|0];if(!S.pets.includes(k))S.pets.push(k);setPet(k);S.egg=null;sv();sfx.ok();
+  panel('<h3>🐣 うまれた!</h3><div style="font-size:60px;text-align:center">'+PETS[k].e+'</div><div style="text-align:center;font-weight:bold">'+PETS[k].n+'が なかまに なったよ!</div><button class="x" data-a="close">とじる</button>');return}
+ sv();A.egg()};
+npc('ペットショップ店員',-8,16,'🎀','#ff9ec4','🥚ペットショップ',()=>A.egg());
+// ===== 2022年初め版: 2/17アップデート(新しい釣り竿・フロアピアノ・隠しミッションの絵文字・全体チャットON/OFF) / 3/31の1周年イベント(広場)
+// --- 釣り竿(グレード)
+const RD=[['木の竿',0],['銅の竿',150],['銀の竿',400],['金の竿',1000]];
+A.rod=()=>{S.rod=S.rod||0;let h='<h3>🎣 つりざお</h3><div style="font-size:12px;margin-bottom:6px">グレードが 上がるほど 魚が はやくかかって ボーナスも!</div>';RD.forEach((r,i)=>{h+=`<div class="row"><span>${i==S.rod?'✅ ':''}${r[0]}</span>${i==S.rod+1?'<button data-a="rodb">'+r[1]+'⭐</button>':i<=S.rod?'<small>もってる</small>':'<small>🔒</small>'}</div>`});panel(h+'<button class="x" data-a="bag">バッグへ 戻る</button>')};
+A.rodb=()=>{const i=(S.rod||0)+1,r=RD[i];if(!r)return;if(S.coins<r[1]){toast('スターが足りない');sfx.ng();return}S.coins-=r[1];S.rod=i;sv();sfx.ok();A.rod()};
+const sf0=startFish;startFish=function(){sf0.apply(this,arguments);if(fs)fs.t*=[1,.8,.62,.45][S.rod||0]};
+const mis0=mis;mis=function(k){if(k=='fish')S.coins+=[0,2,5,10][S.rod||0];return mis0.apply(this,arguments)};
+// --- フロアピアノ(ふむと 音が鳴る)
+const FPX=-2,FPZ=16,FN=[262,294,330,349,392,440,494,523];
+FN.forEach((f,i)=>scene.add(mk(new THREE.BoxGeometry(1.3,.08,2.4),M(i%2?0x333333:0xffffff),FPX+i*1.4,.06,FPZ,false)));sign('🎹フロアピアノ',FPX+4.9,2.6,FPZ-1.8,5);
+let lf=-1;setInterval(()=>{if(mode!='walk'||P.y>.6)return;const i=Math.floor((P.x-FPX+.7)/1.4);if(Math.abs(P.z-FPZ)<1.2&&i>=0&&i<8){if(i!=lf){lf=i;snd(FN[i],.3,'triangle',.12)}}else lf=-1},60);
+// --- 隠しミッションで解放される絵文字(👋ボタンに混ざる)
+const sm=o=>Object.values(o||{}).reduce((a,b)=>a+b,0);
+const EM=[['🎣','魚を 10ひき つる',()=>sm(S.fish)>=10],['🦋','虫を 5ひき つかまえる',()=>sm(S.bug)>=5],['🏆','トロフィーを 1こ',()=>S.trophy>=1],['💕','ハートを 5こ',()=>S.hearts>=5],['🍳','料理を 3かい',()=>(S.cook||0)>=3],['💎','お宝を 5こ みつける',()=>sm(S.dgc)>=5],['📅','出席 3日め',()=>!!(S.att&&S.att.n>=3)],['🐣','たまごを かえす',()=>S.pets.length>0]];
+A.emz=()=>panel('<h3>😆 エモート(かくしミッション)</h3><div style="font-size:12px;margin-bottom:6px">ミッションを クリアすると 👋ボタンで 使えるよ</div>'+EM.map(x=>`<div class="row"><span>${x[2]()?x[0]:'❓'} ${x[1]}</span><b>${x[2]()?'✅':'…'}</b></div>`).join('')+back);
+$('emo').addEventListener('pointerdown',e=>{if(mode=='drive')return;const u=EM.filter(x=>x[2]()).map(x=>x[0]);if(!u.length)return;e.stopImmediatePropagation();e.preventDefault();const all=['👋','♪','😆','❤️',...u],em=all[Math.random()*all.length|0];P.say=em;P.sayT=2;sendNet({t:'e',e:em})},true);
+// --- 全体チャットON/OFF
+const chv=()=>{$('chatlog').style.display=S.nochat?'none':''};chv();
+A.chtg=()=>{S.nochat=!S.nochat;chv();sv();toast(S.nochat?'💬 全体チャット OFF':'💬 全体チャット ON')};
+// --- 1周年イベント(広場): 風船・ケーキ
+const bl=[0xff6fa5,0x59b8ff,0xffe14a,0x7be07b,0xb388ff].map((c,i)=>{const m=mk(new THREE.SphereGeometry(.7,10,8),M(c,0x222222),-6+i*3,6,10,false);m.scale.y=1.2;scene.add(m);return m});
+scene.add(mk(new THREE.CylinderGeometry(1.3,1.3,.9,16),M(0xfff0f5),0,.45,12),mk(new THREE.CylinderGeometry(.9,.9,.7,16),M(0xffb3d1),0,1.25,12),mk(new THREE.SphereGeometry(.22,8,6),M(0xff3355,0x550011),0,1.8,12,false));sign('🎉 1st Anniversary 🎉',0,9,10,9);
+INT.push({x:0,z:13.8,r:2.6,l:'🎂記念ケーキ',f:()=>{if(S.ann==D0()){toast('今日は もう たべたよ。また明日ね!');return}S.ann=D0();S.coins+=50;sv();toast('🎂 1周年 おめでとう! +50スター');sfx.coin()}});
+(function bp(t){bl.forEach((m,i)=>m.position.y=6+Math.sin(t/700+i*1.3)*.4);requestAnimationFrame(bp)})(0);
+// ===== 🎒バッグ(持ち物)とスマホ(アプリ)を分ける: バッグ=魚・虫・お宝・ペット・どうぐ / スマホ=ミッション・地図・図鑑など
+const bst=document.createElement('style');bst.textContent='#bag{right:8px;top:calc(env(safe-area-inset-top,0px) + 108px);background:#e0605a}.bt{display:flex;gap:4px;margin-bottom:8px}.bt button{flex:1;border:0;border-radius:10px;padding:8px 0;background:#eee;font-size:16px}.bt button.on{background:#ffb347}';document.head.appendChild(bst);
+const bgb=document.createElement('button');bgb.className='b tb';bgb.id='bag';bgb.textContent='🎒';document.body.appendChild(bgb);
+bgb.addEventListener('pointerdown',e=>{e.preventDefault();if(!panelOpen)A.bag({})});
+let bt='fish';
+A.bag=d=>{if(d&&d.t)bt=d.t;const T=[['fish','🐟'],['bug','🦋'],['tre','💎'],['pet','🐾'],['tool','🧰']],row=(l,c)=>`<div class="row"><span>${l}</span><b>×${c}</b></div>`;
+ let h='<h3>🎒 バッグ　⭐'+S.coins+'</h3><div class="bt">'+T.map(x=>`<button class="${x[0]==bt?'on':''}" data-a="bag" data-t="${x[0]}">${x[1]}</button>`).join('')+'</div>';
+ if(bt=='fish'){let n=0;[...FT.pond,...FT.sea].forEach(f=>{const c=avail(f);if(c>0){n++;h+=row(f[1]+' '+f[0],c)}});h+=n?'<button class="x o" data-a="ptck">🍳 料理する</button>':'<div style="font-size:13px;padding:8px 0">魚は もってないよ。🎣で つってこよう!</div>'}
+ else if(bt=='bug'){let n=0;BUGS.forEach(b=>{const c=S.bug[b[0]]||0;if(c>0){n++;h+=row('🐛 '+b[0],c)}});if(!n)h+='<div style="font-size:13px;padding:8px 0">虫は まだ いないよ。</div>'}
+ else if(bt=='tre'){DI.forEach(x=>h+=row(x[0]+' '+x[1],(S.dgc||{})[x[1]]||0));h+='<button class="x o" data-a="dgo">🏝 忘れられた島へ</button>'}
+ else if(bt=='pet'){const e=S.egg;h+=e?`<div class="row"><span>🥚 たまご 💕${e.h}/50</span><button data-a="egg">お世話</button></div>`:'<div class="row"><span>🥚 たまご</span><button data-a="egg">もらう/買う</button></div>';
+  (S.pets||[]).forEach(k=>{const p=PETS[k];h+=`<div class="row"><span>${p.e} ${p.n}${S.pet==k?' ✅':''}</span><button data-a="pet" data-k="${k}">つれていく</button></div>`});h+='<button class="x o" data-a="phe">🐾 お世話</button>'}
+ else{S.rod=S.rod||0;h+=`<div class="row"><span>🎣 ${RD[S.rod][0]}</span><button data-a="rod">つりざお屋</button></div><div class="row"><span>🛹 ボード${P.board?' ✅':''}</span><button data-a="bdt">${P.board?'おりる':'のる'}</button></div>`}
+ panel(h+'<button class="x" data-a="close">とじる</button>')};
+A.bdt=()=>{A.close();toggleBoard()};
+})();
+</script>
+<script>
+// ===== 3エリア: 広場(今の島) / ダウンタウン / ホームタウン。バス停とスマホ🏙から移動
+(function(){
+const fdv=$('fd'),NAMES={plaza:'広場',dt:'ダウンタウン',ht:'ホームタウン'},SP={plaza:[9,-5.5],dt:[4,-10],ht:[3,-13]};
+const set=(a,b)=>{a.length=0;a.push(...b)};
+function bs(x,z){scene.add(mk(new THREE.BoxGeometry(3.4,.2,1.6),M(0x59b8ff),x,3,z),mk(new THREE.BoxGeometry(.15,3,.15),M(0x555555),x-1.5,1.5,z-.6),mk(new THREE.BoxGeometry(.15,3,.15),M(0x555555),x+1.5,1.5,z-.6),mk(new THREE.BoxGeometry(2.6,.15,.7),M(0xa0522d),x,.55,z-.4));sign('🚌エリア移動',x,5,z,5);INT.push({x,z:z+1.4,r:2.6,l:'🚌エリア移動',f:()=>A.pha()})}
+bs(9,-8); // 広場のバス停
+const PLz=scene.children.filter(c=>!(c.isLight||c.type=='Points'||c===ground||c===sea||c===sun.target||c===P.g||(P.pet&&c===P.pet.g)||c.userData.keep));
+function area(fn){const n0=scene.children.length,R0=rects.slice(),I0=INT.length;rects.length=0;fn();const o={obj:scene.children.slice(n0),rects:rects.slice(),ints:INT.splice(I0),boxes:[]};rects.length=0;rects.push(...R0);o.obj.forEach(c=>c.visible=false);return o}
+const mkTex=(a,b)=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.fillStyle=a;x.fillRect(0,0,64,64);x.fillStyle=b;x.fillRect(0,0,32,32);x.fillRect(32,32,32,32);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(55,55);t.magFilter=THREE.NearestFilter;return t};
+const TX={dt:mkTex('#7d8590','#737a85'),ht:mkTex('#7ec850','#86cf55')};
+const door=(id,x,z,w,d,l,f)=>INT.push({x:x+w/2,z:z+d+1,r:1.7,l,f});
+const lamp=(x,z)=>scene.add(mk(new THREE.CylinderGeometry(.08,.1,3.2,6),M(0x444444),x,1.6,z,false),mk(new THREE.SphereGeometry(.28,8,6),M(0xfff0b0,0xffcc55),x,3.3,z,false));
+const D0=day0;
+// ---------- ダウンタウン
+const bankP=()=>{const n=Date.now();if(!S.bt)S.bt=n;const d=Math.floor((n-S.bt)/864e5);if(d>0&&S.bank){S.bank=Math.floor(S.bank*Math.pow(1.02,Math.min(d,30)));S.bt=n}if(!S.bank)S.bt=n;sv();
+ panel('<h3>🏦 銀行</h3><div style="font-size:13px">預金: <b>'+(S.bank||0)+'⭐</b>(1日2%の利息)<br>もちスター: '+S.coins+'⭐</div><button class="x g" data-a="bkp">100⭐ 預ける</button><button class="x o" data-a="bkw">100⭐ 引き出す</button><button class="x y" data-a="bka">ぜんぶ 引き出す</button><button class="x" data-a="close">とじる</button>')};
+A.bkp=()=>{if(S.coins<100){toast('スターが足りない');sfx.ng();return}S.coins-=100;S.bank=(S.bank||0)+100;bankP()};
+A.bkw=()=>{if((S.bank||0)<100){toast('預金が足りない');sfx.ng();return}S.bank-=100;S.coins+=100;bankP()};
+A.bka=()=>{S.coins+=S.bank||0;S.bank=0;bankP()};
+A.mt=()=>panel('<h3>🛒 マート</h3><button class="x g" data-a="mtb">🦴 ペットのおやつ(25⭐)</button><button class="x o" data-a="mtf">🎆 花火セット(20⭐)</button><button class="x" data-a="close">とじる</button>');
+A.mtb=()=>{const k=S.pet;if(!k){toast('ペットがいないよ');return}if(S.coins<25){toast('スターが足りない');sfx.ng();return}S.coins-=25;S.pc=S.pc||{};const p=S.pc[k]=S.pc[k]||{lv:1,xp:0};if(p.lv<5)p.xp=Math.min(p.xp+20,30*p.lv-1);sv();toast('🦴 なつき度アップ!');sfx.coin()};
+A.mtf=()=>{A.close();const h=INT.find(o=>o.l&&o.l.indexOf('花火')>-1);toast('🎆 花火は広場のビーチで!',1500)};
+const movie=()=>{if(S.mv==D0()){toast('今日はもう観たよ。\nまた明日ね!');return}S.mv=D0();fdv.style.opacity=1;toast('🎬 上映中…\n「カイア島のひみつ」',3600);setTimeout(()=>{fdv.style.opacity=0;S.coins+=20;sv();toast('🎬 おもしろかった! +20スター');sfx.coin()},3800)};
+const DT=area(()=>{
+ [['🏦銀行',-46,14,7,0xf5e6c8,0x2c5a8c,bankP],['🍕ピザ屋',-28,10,5,0xff8a5a,0xc0392b,()=>{if(S.coins<30){toast('スターが足りない');sfx.ng();return}S.coins-=30;buff=90;sv();toast('🍕 ピザを食べた!\nしばらく 足が速くなる',2200);sfx.ok()}],['🛒マート',-14,12,5,0x9fe0b0,0x2c8c60,()=>A.mt()],['🎬映画館',2,14,8,0xb388ff,0x4a2a8a,movie],['💇サロン',20,10,5,0xffb3d1,0xc2548a,()=>openDress()],['🏨ホテル',34,14,10,0xcfd8ff,0x3a4a8a,null]].forEach(([l,x,w,h,c,r,f])=>{building(x,-36,w,10,h,c,r,l.slice(2));if(f)door(0,x,-36,w,10,l.slice(0,2)+l.slice(2),f)});
+ scene.add(mk(new THREE.BoxGeometry(100,.04,8),M(0x4a505a),0,.05,-18,false),mk(new THREE.BoxGeometry(8,.04,60),M(0x4a505a),0,.05,18,false));
+ for(let i=-3;i<=3;i++)scene.add(mk(new THREE.BoxGeometry(.8,.05,6),M(0xffffff),i*1.1,.08,-18,false));
+ for(let x=-44;x<=44;x+=11){lamp(x,-14);}
+ const sh=new THREE.Shape();sh.absellipse(0,0,34,16,0,Math.PI*2,false);const hole=new THREE.Path();hole.absellipse(0,0,20,8,0,Math.PI*2,true);sh.holes.push(hole);
+ const tr=new THREE.Mesh(new THREE.ShapeGeometry(sh,48),M(0x3c424c));tr.rotation.x=-Math.PI/2;tr.position.set(0,.06,30);tr.receiveShadow=true;scene.add(tr);
+ const inf=new THREE.Mesh(new THREE.CircleGeometry(20,32),M(0x7ec850));inf.scale.set(1,.4,1);inf.rotation.x=-Math.PI/2;inf.position.set(0,.07,30);scene.add(inf);
+ scene.add(mk(new THREE.BoxGeometry(.6,.05,14),M(0xffffff),27,.09,30,false));sign('🏁サーキット',0,5,30,7);
+ INT.push({x:27,z:30,r:4.5,l:'🚗サーキットで走る',f:()=>{car.x=27;car.z=30;car.h=0;car.v=0;car.g.visible=true;car.g.position.set(27,0,30);car.g.rotation.y=0;enterCar()}});
+ bs(8,-10)});
+// ---------- ホームタウン
+const HT=area(()=>{
+ const hs=[['ミナ',-44,0xffd1e8,0xff6fa5],['ハル',-28,0xcfe8ff,0x59b8ff],['マイホーム',-12,0xfff0c8,0xe0605a],['Jun',4,0xd8f5d0,0x3fae4a],['ソラ',20,0xe8dcff,0x8a6cff],['Kai',36,0xffe0b0,0xff8a3d]];
+ hs.forEach(([n,x,w,r])=>{building(x,-36,12,9,5,w,r,n=='マイホーム'?'マイホーム':n+'の家');const px=x+6;
+  if(n=='マイホーム')INT.push({x:px,z:-26,r:1.7,l:'🚪マイホームに入る',f:()=>kEnter('house',{x:px,z:-23.4})});
+  else INT.push({x:px,z:-26,r:1.7,l:'🔔ピンポン',f:()=>{S.vis=S.vis||{};if(S.vis[n]==D0()){toast(n+': また明日ね!');return}S.vis[n]=D0();S.coins+=5;sv();toast(n+': いらっしゃい!\nおみやげ +5スター');sfx.coin()}})});
+ scene.add(mk(new THREE.BoxGeometry(100,.03,3),M(0xe8d6a0),0,.04,-21,false),mk(new THREE.BoxGeometry(3,.03,50),M(0xe8d6a0),0,.04,4,false));
+ scene.add(mk(new THREE.CylinderGeometry(9,9,.5,28),M(0xb8b0a0),0,.25,12),mk(new THREE.CylinderGeometry(8.2,8.2,.52,28),M(0x5bc0f0),0,.26,12,false),mk(new THREE.CylinderGeometry(.4,.5,2.4,10),M(0xb8b0a0),0,1.2,12),mk(new THREE.SphereGeometry(.7,12,10),M(0x9fe0ff),0,2.6,12));rects.push({x:-9,z:3,w:18,d:18});
+ for(let k=0;k<6;k++){const a=k*Math.PI/3+.5,x=Math.cos(a)*12,z=12+Math.sin(a)*12,g=new THREE.Group();g.add(mk(new THREE.BoxGeometry(2.2,.15,.7),M(0xa0522d),0,.55,0),mk(new THREE.BoxGeometry(2.2,.6,.12),M(0x8a4a22),0,.95,-.3));g.position.set(x,0,z);g.rotation.y=Math.atan2(-x,-(z-12));scene.add(g)}
+ scene.add(mk(new THREE.BoxGeometry(.9,1.4,.6),M(0xe0605a),-5,.7,-23),mk(new THREE.BoxGeometry(.9,.3,.7),M(0xc0392b),-5,1.5,-23));sign('ポスト',-5,3.2,-23,3);
+ INT.push({x:-5,z:-22,r:2.4,l:'📮ポストを見る',f:()=>{if(S.mail==D0()){toast('今日はもう空っぽだよ');return}S.mail=D0();S.coins+=20;sv();toast('📮 手紙が届いてた! +20スター');sfx.coin()}});
+ scene.add(mk(new THREE.BoxGeometry(3,2,.2),M(0xffe08a),6,2,-23),mk(new THREE.BoxGeometry(.2,2,.2),M(0x8a5a3b),6,1,-23.1));sign('パーティー掲示板',6,4.2,-23,5);
+ INT.push({x:6,z:-22,r:2.6,l:'🎉ホームパーティー',f:()=>homeParty()});
+ let sd=5;const rr=()=>(sd=sd*16807%2147483647)/2147483647;for(let i=0;i<34;i++){let x=(rr()-.5)*98,z=(rr()-.5)*30+34;if(i%3==0){x=(rr()<.5?-1:1)*(40+rr()*10);z=(rr()-.5)*70}const s=.8+rr()*.7;scene.add(mk(new THREE.CylinderGeometry(.3*s,.4*s,2*s,6),M(0x7a4e2d),x,s,z),mk(new THREE.ConeGeometry(1.8*s,3*s,7),M(0x3e9e43),x,3*s,z))}
+ bs(6,-14)});
+const AR={dt:DT,ht:HT},INTR=INT.filter(o=>o.r0!==undefined),BX=boxes.filter(b=>b.h===12&&b.x===38);
+[DT,HT].forEach(o=>{o.ints.push(...INTR);o.boxes.push(...BX)});
+// ---------- 切り替え
+let AREAK='plaza',vis=new Map(),PLS=null,ptex=null;
+function swap(a){const f=AREAK;
+ if(f=='plaza'){PLS={rects:rects.slice(),ints:INT.slice(),boxes:boxes.slice(),coins:coins.slice(),bugs:bugs.slice()};vis=new Map(PLz.map(c=>[c,c.visible]));PLz.forEach(c=>c.visible=false);ptex=ground.material.map;coins.length=0;bugs.length=0}
+ else AR[f].obj.forEach(c=>c.visible=false);
+ AREAK=a;
+ if(a=='plaza'){PLz.forEach(c=>c.visible=vis.get(c));set(rects,PLS.rects);set(INT,PLS.ints);set(boxes,PLS.boxes);set(coins,PLS.coins);set(bugs,PLS.bugs);ground.material.map=ptex;car.x=10;car.z=26;car.h=Math.PI;car.v=0;car.g.position.set(10,0,26);car.g.rotation.y=Math.PI}
+ else{const o=AR[a];o.obj.forEach(c=>c.visible=true);set(rects,o.rects);set(INT,o.ints);set(boxes,o.boxes);ground.material.map=TX[a];car.g.visible=false}
+ ground.material.needsUpdate=true}
+function goArea(a){if(mode!='walk'||a==AREAK)return;A.close();fdv.style.opacity=1;snd(330,.2,'sine',.05,220);setTimeout(()=>{swap(a);P.x=SP[a][0];P.z=SP[a][1];P.y=0;P.vy=0;fdv.style.opacity=0;toast('📍 '+NAMES[a]+'に ついた!',1600)},500)}
+A.pha=()=>panel('<h3>🏙 エリア移動</h3><div style="font-size:12px;margin-bottom:6px">いまいる場所: '+NAMES[AREAK]+'</div>'+['plaza','dt','ht'].map(k=>`<button class="x ${k==AREAK?'':'g'}" data-a="pgo" data-k="${k}">${k=='plaza'?'🌳':k=='dt'?'🏙':'🏡'} ${NAMES[k]}${k==AREAK?'(ここ)':''}</button>`).join('')+'<button class="x" data-a="phone">スマホへ戻る</button>');
+A.pgo=d=>goArea(d.k);
+['phm','phw','phR','pht'].forEach(k=>{const f=A[k];A[k]=function(){if(AREAK!='plaza'){toast('それは広場のマップだよ。\n🏙でエリア移動してね');return}return f.apply(this,arguments)}});
+{const z=A.phz;A.phz=function(){if(AREAK!='plaza'){toast('季節は広場でかえられるよ');return}z()}}
+const n0=near;near=function(){if(AREAK=='plaza')return n0();if(mode=='drive')return n0();if(mode!='walk')return null;for(const i of INT)if(i.r>0&&Math.hypot(P.x-i.x,P.z-i.z)<i.r)return i;return null};
+setInterval(()=>{RP.forEach(r=>{if(r.first)return;const v=AREAK=='plaza';r.g.visible=v;if(r.pet)r.pet.g.visible=v})},300);
+})();
+</script>
+</body></html>
