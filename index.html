@@ -73,7 +73,7 @@ scene.add(hemi,sun,sun.target);
 const M=(c,e)=>new THREE.MeshLambertMaterial({color:c,emissive:e||0});
 function mk(geo,mat,x,y,z,cast=true){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=cast;m.receiveShadow=true;return m}
 const day0=()=>new Date().toDateString();
-let S={coins:0,color:'#ff6fa5',hat:'',hats:[''],fish:{},bug:{},m:{},cl:{},day:day0(),hearts:0,name:'',pet:'',pets:[],trophy:0,skin:'#ffe0bd',hair:1,hcol:'#4a2c17',bd:0,o:0};
+let S={coins:0,color:'#ff6fa5',hat:'',hats:[''],fish:{},bug:{},m:{},cl:{},day:day0(),hearts:0,name:'',pet:'',pets:[],trophy:0,skin:'#ffe0bd',hair:1,hcol:'#4a2c17',bd:0,ft:0,fb:0,fs:1,fw:0,fa:0,bc:'#3a3a55',wd:[]};
 try{Object.assign(S,JSON.parse(localStorage.getItem('kaia')||'{}'))}catch(e){}
 const sv=()=>{try{localStorage.setItem('kaia',JSON.stringify(S))}catch(e){}};
 const FT={pond:[['フナ','🐟',10,50],['コイ','🐠',20,25],['ナマズ','🐡',40,13],['ザリガニ','🦞',60,8],['ヌシ','🐊',300,4]],
@@ -182,7 +182,7 @@ function setHat(G,h){const hg=G.userData.hg;while(hg.children.length)hg.remove(h
  if(h=='🎩'){hg.add(mk(new THREE.CylinderGeometry(.55,.55,.06,14),M(0x222222),0,0,0),mk(new THREE.CylinderGeometry(.3,.3,.5,14),M(0x222222),0,.28,0),mk(new THREE.CylinderGeometry(.31,.31,.1,14),M(0xcc2233),0,.1,0))}
  if(h=='🎓'){hg.add(mk(new THREE.CylinderGeometry(.3,.3,.25,10),M(0x222222),0,.05,0),mk(new THREE.BoxGeometry(.95,.07,.95),M(0x222222),0,.22,0),mk(new THREE.SphereGeometry(.07,6,6),M(0xffd23f),.45,.12,.45))}
  if(h=='👑'){const m=M(0xffd23f,0x553300);hg.add(mk(new THREE.CylinderGeometry(.36,.3,.28,5),m,0,.1,0));for(let i=0;i<5;i++){const a=i/5*6.28;hg.add(mk(new THREE.ConeGeometry(.08,.25,5),m,Math.cos(a)*.33,.36,Math.sin(a)*.33))}}}
-const HAIRS=[['なし'],['ショート'],['ツインテ'],['ロング'],['ポニテ']];
+const HAIRS=[['なし'],['ショート'],['ツインテール'],['ロング'],['ポニーテール']];
 const SKINS=['#ffe0bd','#f5c9a0','#e0ac7e','#c68642','#8d5a3b','#ffd9e6'];
 const HCOLS=['#222222','#4a2c17','#c9892b','#ffd23f','#ff6fa5','#59b8ff','#b388ff','#f5f5f5'];
 function setLook(G,skin,style,col){const u=G.userData;u.skin.color.set(skin);const hr=u.hrg;while(hr.children.length)hr.remove(hr.children[0]);if(!style)return;
@@ -191,17 +191,67 @@ function setLook(G,skin,style,col){const u=G.userData;u.skin.color.set(skin);con
  if(style==2){hr.add(mk(new THREE.SphereGeometry(.4,10,8),m,0,-.02,-.12));[-1,1].forEach(x=>hr.add(mk(new THREE.SphereGeometry(.17,8,6),m,x*.45,-.12,-.1),mk(new THREE.SphereGeometry(.12,8,6),m,x*.5,-.38,-.1)))}
  if(style==3)hr.add(mk(new THREE.SphereGeometry(.4,10,8),m,0,-.02,-.12),mk(new THREE.BoxGeometry(.78,.95,.2),m,0,-.4,-.3));
  if(style==4){hr.add(mk(new THREE.SphereGeometry(.4,10,8),m,0,-.02,-.12),mk(new THREE.SphereGeometry(.14,8,6),m,0,.1,-.5),mk(new THREE.CylinderGeometry(.08,.05,.6,6),m,0,-.2,-.55))}}
-const BODIES=[['ふつう',1],['ふっくら',1.3],['すらり',.82]];
-const OUTFITS=['Tシャツ','スカート','パーカー','サロペット','ぼうけん'];
-function setFit(G,bd,o){const u=G.userData,w=(BODIES[bd]||BODIES[0])[1],c=u.body.material.color,of=u.ofg;
- while(of.children.length)of.remove(of.children[0]);
+const BODIES=[['普通',1],['ふっくら',1.3],['すらり',.82]];
+const TOPS=[['Tシャツ',0],['ノースリーブ',0],['長袖',0],['パーカー',40],['セーター',40],['ジャケット',80],['ジャージ',60]];
+const BOTS=[['ズボン',0],['ショートパンツ',0],['ミニスカート',0],['ロングスカート',40],['サロペット',60],['ジャージ',40]];
+const SHOES=[['裸足',0],['スニーカー',0],['ブーツ',50],['サンダル',30],['長靴',30]];
+const WEARS=[['なし',0],['ドレス',150],['パジャマ',100],['魔法使い',200],['忍者',200],['チア',120],['ユニフォーム',120],['着ぐるみ',250]];
+const ACCS=[['なし',0],['メガネ',30],['サングラス',50],['ネコ耳',80],['リュック',60],['翼',300],['しっぽ',80],['マフラー',40]];
+const BCOLS=['#3a3a55','#2b4a8c','#444444','#f5f5f5','#8a5a3b','#c0392b','#2e7d32','#ff6fa5'];
+const SLOTS={ft:TOPS,fb:BOTS,fs:SHOES,fw:WEARS,fa:ACCS};
+const dk=h=>((h>>16&255)*.75|0)<<16|((h>>8&255)*.75|0)<<8|((h&255)*.75|0);
+const fitOf=()=>[S.ft,S.fb,S.fs,S.fw,S.fa,S.bc];
+function setFit(G,bd,f){const u=G.userData,w=(BODIES[bd]||BODIES[0])[1],of=u.ofg;
+ (u.ov||[]).forEach(([p,m])=>p.remove(m));u.ov=[];
  u.body.scale.set(w,1,w);u.a1.position.x=-.46*w;u.a2.position.x=.46*w;u.l1.position.x=-.17*w;u.l2.position.x=.17*w;of.scale.set(w,1,w);
- const dk=c.clone().multiplyScalar(.75);let pants=0x3a3a55;
- if(o==1){pants=u.skin.color.getHex();of.add(mk(new THREE.CylinderGeometry(.4,.68,.5,14),M(c),0,.78,0))}
- if(o==2){pants=0x555a6e;of.add(mk(new THREE.SphereGeometry(.3,10,8),M(dk),0,1.45,-.3),mk(new THREE.BoxGeometry(.5,.2,.1),M(dk),0,.8,.4))}
- if(o==3){pants=0x4a78c8;of.add(mk(new THREE.BoxGeometry(.52,.45,.06),M(0x4a78c8),0,1.0,.4),mk(new THREE.BoxGeometry(.08,.5,.06),M(0x4a78c8),-.18,1.3,.36),mk(new THREE.BoxGeometry(.08,.5,.06),M(0x4a78c8),.18,1.3,.36))}
- if(o==4){pants=0x6b4a2b;of.add(mk(new THREE.CylinderGeometry(.43,.43,.12,14),M(0x6b3a1a),0,.62,0),mk(new THREE.BoxGeometry(.9,1.1,.06),M(0xcc2233),0,1.0,-.46))}
- u.l1.material.color.setHex(pants);u.l2.material.color.setHex(pants)}
+ const[t,b,s,wr,ac,bcs]=f,tc=u.body.material.color.getHex(),bc=parseInt(String(bcs).slice(1),16)||0x3a3a55,sk=u.skin.color.getHex();
+ const add=(p,m)=>{p.add(m);u.ov.push([p,m])};
+ const part=(p,geo,h,x,y,z,rx,rz)=>{const m=mk(geo,M(h),x||0,y||0,z||0,false);if(rx)m.rotation.x=rx;if(rz)m.rotation.z=rz;add(p,m);return m};
+ const cyl=(r,h,rb)=>{const g=new THREE.CylinderGeometry(r,rb||r,h,10);g.translate(0,-h/2,0);return g};
+ const box=(x,y,z)=>new THREE.BoxGeometry(x,y,z),sph=r=>new THREE.SphereGeometry(r,10,8);
+ const arms=[u.a1,u.a2],legs=[u.l1,u.l2],WH=0xffffff;
+ let sl=0,slc=tc,pl=0,plc=bc,shoes=s;
+ if(!wr){
+  sl=[.22,0,.5,.5,.5,.5,.5][t]||0;
+  if(t==3){part(of,sph(.3),dk(tc),0,1.45,-.3);part(of,box(.5,.2,.1),dk(tc),0,.8,.4)}
+  if(t==4)part(of,new THREE.CylinderGeometry(.27,.3,.16,12),WH,0,1.42,0);
+  if(t==5){part(of,box(.22,.85,.03),WH,0,.95,.4);[.7,.95,1.2].forEach(y=>part(of,sph(.03),0xffd23f,0,y,.42));[-1,1].forEach(x=>part(of,box(.2,.16,.06),0x333344,x*.14,1.38,.33))}
+  if(t==6){part(of,box(.04,.85,.03),WH,0,.95,.4);arms.forEach(a=>part(a,cyl(.112,.06),WH,0,-.25,0))}
+   pl=[.55,.25,0,0,.55,.55][b]||0;
+  if([0,1,4,5].includes(b))part(of,new THREE.CylinderGeometry(.41,.43,.16,14),bc,0,.6,0);
+  if(b==2)part(of,new THREE.CylinderGeometry(.4,.64,.38,14),bc,0,.7,0);
+  if(b==3)part(of,new THREE.CylinderGeometry(.4,.72,.62,14),bc,0,.38,0);
+  if(b==4){part(of,box(.5,.4,.05),bc,0,1.0,.39);[-1,1].forEach(x=>part(of,box(.07,.45,.05),bc,x*.17,1.25,.36))}
+  if(b==5)legs.forEach(l=>part(l,cyl(.14,.06),WH,0,-.5,0));
+ }else{
+  if(wr==1){part(of,new THREE.CylinderGeometry(.4,.8,.62,16),tc,0,.5,0);part(of,new THREE.CylinderGeometry(.36,.4,.08,14),WH,0,.82,0);part(of,sph(.1),WH,-.12,.82,-.4);part(of,sph(.1),WH,.12,.82,-.4);arms.forEach(a=>part(a,sph(.14),tc,0,-.08,0))}
+  if(wr==2){sl=.5;pl=.55;plc=tc;[[.2,1.2,.4],[-.15,.9,.4],[.1,.7,.4]].forEach(p=>part(of,sph(.04),0xffd23f,p[0],p[1],p[2]));arms.forEach(a=>part(a,cyl(.112,.05),WH,0,-.46,0));legs.forEach(l=>part(l,cyl(.14,.05),WH,0,-.5,0))}
+  if(wr==3){part(of,new THREE.CylinderGeometry(.42,.85,.9,16),0x3b2a7a,0,.3,0);sl=.5;slc=0x3b2a7a;part(of,sph(.07),0xffd23f,0,1.15,.38);
+   part(u.head,new THREE.ConeGeometry(.33,.7,12),0x3b2a7a,0,.62,0);part(u.head,new THREE.CylinderGeometry(.5,.5,.05,14),0x3b2a7a,0,.3,0)}
+  if(wr==4){part(of,new THREE.CylinderGeometry(.355,.435,.92,14),0x222233,0,.95,0);sl=.5;slc=0x222233;pl=.55;plc=0x222233;
+   part(u.head,new THREE.CylinderGeometry(.42,.42,.22,14),0x222233,0,-.15,0);part(u.head,new THREE.CylinderGeometry(.41,.41,.1,14),0xcc2233,0,.2,0);part(u.head,box(.08,.3,.05),0xcc2233,.1,.1,-.42)}
+  if(wr==5){part(of,new THREE.CylinderGeometry(.4,.62,.3,14),bc,0,.68,0);arms.forEach(a=>part(a,sph(.16),0xffd23f,0,-.62,0))}
+  if(wr==6){sl=.22;part(of,new THREE.CylinderGeometry(.27,.3,.12,12),WH,0,1.42,0);part(of,box(.26,.3,.03),WH,0,1.0,-.4);pl=.28;plc=bc;legs.forEach(l=>part(l,cyl(.13,.28),WH,0,-.27,0))}
+  if(wr==7){part(of,new THREE.CylinderGeometry(.355,.435,.92,14),tc,0,.95,0);sl=.6;pl=.55;plc=tc;const z=part(of,sph(.26),0xfff1dc,0,.95,.28);z.scale.z=.4;part(of,sph(.14),tc,0,.65,-.42);
+   part(u.head,new THREE.SphereGeometry(.46,14,10,0,Math.PI*2,0,Math.PI/2.2),tc,0,0,0);[-1,1].forEach(x=>part(u.head,sph(.13),tc,x*.27,.4,0))}
+ }
+ if(sl)arms.forEach(a=>part(a,cyl(wr==7?.12:.105,sl),slc,0,0,0));
+ if(pl)legs.forEach(l=>part(l,cyl(.135,pl),plc,0,0,0));
+ const foot=(l,h,y)=>part(l,box(.22,.14,.36),h,0,y,.08);
+ legs.forEach(l=>{
+  if(shoes==1){foot(l,WH,-.5);part(l,box(.24,.04,.38),0xbbbbbb,0,-.56,.08)}
+  if(shoes==2){part(l,new THREE.CylinderGeometry(.15,.15,.3,10),0x6b4a2b,0,-.4,0);foot(l,0x6b4a2b,-.5)}
+  if(shoes==3){part(l,box(.2,.04,.34),0x8a5a3b,0,-.56,.08);part(l,box(.2,.04,.06),WH,0,-.53,.1)}
+  if(shoes==4){part(l,new THREE.CylinderGeometry(.15,.15,.4,10),0xffd23f,0,-.35,0);foot(l,0xffd23f,-.5)}});
+ if(ac==1)[-1,1].forEach(x=>part(u.head,new THREE.TorusGeometry(.09,.016,6,14),0x222222,x*.15,.05,.385));
+ if(ac==1)part(u.head,box(.08,.015,.015),0x222222,0,.07,.39);
+ if(ac==2){[-1,1].forEach(x=>part(u.head,box(.17,.1,.03),0x111111,x*.15,.05,.385));part(u.head,box(.08,.02,.02),0x111111,0,.07,.39)}
+ if(ac==3)[-1,1].forEach(x=>part(u.head,new THREE.ConeGeometry(.12,.28,4),tc,x*.24,.4,0,0,-x*.3));
+ if(ac==4){part(of,box(.5,.6,.22),bc,0,1.0,-.46);[-1,1].forEach(x=>part(of,box(.06,.5,.04),bc,x*.17,1.1,.36))}
+ if(ac==5){[-1,1].forEach(x=>{const m=part(of,sph(.4),0xffffff,x*.4,1.25,-.42,0,-x*.4);m.scale.set(.5,1.1,.2)});part(u.head,new THREE.TorusGeometry(.25,.03,6,16),0xffd23f,0,.75,0,Math.PI/2)}
+ if(ac==6){part(of,new THREE.ConeGeometry(.14,.7,8),0xe8742a,0,.7,-.55,-1.1);part(of,sph(.08),WH,0,.45,-.85)}
+ if(ac==7){part(of,new THREE.TorusGeometry(.3,.09,8,14),0xcc2233,0,1.42,0,Math.PI/2);part(of,box(.14,.5,.06),0xcc2233,.15,1.15,.36)}
+}
 function mkChar(color,hat,name){
  const G=new THREE.Group(),skin=M(0xffe0bd);
  const body=mk(new THREE.CylinderGeometry(.34,.42,.9,14),M(color),0,.95,0),head=mk(new THREE.SphereGeometry(.4,16,12),skin,0,1.75,0);
@@ -211,7 +261,7 @@ function mkChar(color,hat,name){
  const hg=new THREE.Group();hg.position.y=2.1;const hrg=new THREE.Group();hrg.position.y=1.75;const ofg=new THREE.Group();const t=mkTag(name);t.position.y=2.9;
  const deck=mk(new THREE.BoxGeometry(.6,.08,1.5),M(0xff4466),0,.06,0);deck.visible=false;
  G.add(body,head,mk(eg,em,-.14,1.8,.36,false),mk(eg,em,.14,1.8,.36,false),l1,l2,a1,a2,hg,hrg,ofg,t,deck);
- G.userData={body,l1,l2,a1,a2,hg,hrg,ofg,skin,tag:t,name,deck,ph:0,amp:0};setHat(G,hat);scene.add(G);return G}
+ G.userData={body,head,l1,l2,a1,a2,hg,hrg,ofg,skin,tag:t,name,deck,ph:0,amp:0};setHat(G,hat);scene.add(G);return G}
 function anim(G,mv,dt,fish){const u=G.userData;u.ph+=dt*11*mv;u.amp+=((mv?1:0)-u.amp)*Math.min(1,dt*10);
  u.l1.rotation.x=Math.sin(u.ph)*.8*u.amp;u.l2.rotation.x=-u.l1.rotation.x;u.a1.rotation.x=-u.l1.rotation.x;u.a2.rotation.x=fish?-1.3:u.l1.rotation.x}
 function turn(G,t,dt){let d=t-G.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));G.rotation.y+=d*Math.min(1,dt*12)}
@@ -231,7 +281,7 @@ const NOTES=[261.6,293.7,329.6,349.2,392,440,493.9,523.3];
 const sfx={coin:()=>snd(988,.12,'square',.06,1318),ok:()=>{snd(523,.12,'triangle',.1);setTimeout(()=>snd(784,.2,'triangle',.1),110)},ng:()=>snd(300,.3,'sawtooth',.07,120),jump:()=>snd(300,.1,'sine',.06,600)};
 // ===== 自分
 const P={x:0,z:8,y:0,vy:0,ry:0,g:mkChar(S.color,S.hat,S.name||'あなた'),say:'',sayT:0,pet:null,board:false};
-setLook(P.g,S.skin,S.hair,S.hcol);setFit(P.g,S.bd,S.o);
+setLook(P.g,S.skin,S.hair,S.hcol);setFit(P.g,S.bd,fitOf());
 function setPet(k){if(P.pet){scene.remove(P.pet.g);P.pet=null}S.pet=k;if(k)P.pet={g:mkPet(k),x:P.x,z:P.z};sv()}
 if(S.pet&&!PETS[S.pet])S.pet=null;
 if(S.pet)setPet(S.pet);
@@ -277,8 +327,9 @@ $('cx').onclick=closeChat;
 // ===== リモートプレイヤー
 const RP=new Map();
 function rpGet(u){let r=RP.get(u);if(!r){const g=mkChar('#ff6fa5','','ゲスト');g.visible=false;r={u,g,x:0,z:0,y:0,tx:0,tz:0,ty:0,ry:0,mv:0,f:0,last:performance.now(),first:1,name:'ゲスト',h:'',pk:'',pet:null,say:'',st:0,c:''};RP.set(u,r)}return r}
-const okK=k=>{if(!Array.isArray(k))return[SKINS[0],1,HCOLS[1],0,0];const n=v=>Number.isInteger(v)?v:0;return[SKINS.includes(k[0])?k[0]:SKINS[0],Math.min(4,Math.max(0,n(k[1]))),HCOLS.includes(k[2])?k[2]:HCOLS[1],Math.min(2,Math.max(0,n(k[3]))),Math.min(4,Math.max(0,n(k[4])))]};
-function rpLook(r,name,c,h,pk,lv,k){k=k||okK();const lb=name+' Lv'+(lv||1);if(r.label!=lb){r.label=lb;r.name=name;r.g.userData.tag.userData.set(lb,r.say)}const kk=k.join()+c;if(r.kk!=kk){r.c=c;r.kk=kk;r.g.userData.body.material.color.set(c);setLook(r.g,k[0],k[1],k[2]);setFit(r.g,k[3],k[4])}
+const okK=k=>{const D=[SKINS[0],1,HCOLS[1],0,0,0,1,0,0,BCOLS[0]];if(!Array.isArray(k))return D;const n=(v,m)=>Number.isInteger(v)?Math.min(m,Math.max(0,v)):0;
+ return[SKINS.includes(k[0])?k[0]:D[0],n(k[1],4),HCOLS.includes(k[2])?k[2]:D[2],n(k[3],2),n(k[4],TOPS.length-1),n(k[5],BOTS.length-1),n(k[6],SHOES.length-1),n(k[7],WEARS.length-1),n(k[8],ACCS.length-1),BCOLS.includes(k[9])?k[9]:D[9]]};
+function rpLook(r,name,c,h,pk,lv,k){k=k||okK();const lb=name+' Lv'+(lv||1);if(r.label!=lb){r.label=lb;r.name=name;r.g.userData.tag.userData.set(lb,r.say)}const kk=k.join()+c;if(r.kk!=kk){r.c=c;r.kk=kk;r.g.userData.body.material.color.set(c);setLook(r.g,k[0],k[1],k[2]);setFit(r.g,k[3],k.slice(4))}
  if(r.h!=h){r.h=h;setHat(r.g,h)}if(r.pk!=pk){if(r.pet){scene.remove(r.pet.g);r.pet=null}if(pk)r.pet={g:mkPet(pk),x:r.x,z:r.z};r.pk=pk}}
 function rpDel(u){const r=RP.get(u);if(!r)return;scene.remove(r.g);if(r.pet)scene.remove(r.pet.g);RP.delete(u)}
 function rpClear(){[...RP.keys()].forEach(rpDel)}
@@ -288,7 +339,7 @@ const NET={peer:null,host:false,conns:[],hc:null,room:0,uid:Math.random().toStri
 const ROOMS=6;
 function netStat(t){NET.st=t}
 const lvOf=()=>Math.floor(Math.sqrt((S.earn||0)/40))+1;
-const myK=()=>[S.skin,S.hair,S.hcol,S.bd,S.o];
+const myK=()=>[S.skin,S.hair,S.hcol,S.bd,...fitOf()];
 function myHi(){return{t:'hi',u:NET.uid,n:S.name||'ゲスト',c:S.color,h:S.hat,p:S.pet,l:lvOf(),k:myK()}}
 function sendHi(){if(NET.host)NET.hi[NET.uid]=myHi();sendNet({t:'hi',n:S.name||'ゲスト',c:S.color,h:S.hat,p:S.pet,l:lvOf(),k:myK()})}
 function relay(d,from){for(const c of NET.conns)if(c!==from&&c.open){try{c.send(d)}catch(e){}}}
@@ -494,26 +545,37 @@ $('box').onclick=e=>{const a=e.target.closest('[data-a]');if(a&&A[a.dataset.a])A
 A.close=()=>{panelOpen=false;$('panel').style.display='none'};
 function openName(){panel('<h3>ようこそ カイア島へ!</h3><div style="font-size:13px;margin-bottom:8px">名前を きめてね(8もじまで)</div><input id="nm" maxlength="8" value="'+(S.name||'ゲスト'+(Math.random()*900+100|0))+'"><button class="x g" data-a="nm2">始める</button>')}
 A.nm2=()=>{S.name=($('nm').value||'ゲスト').trim().slice(0,8)||'ゲスト';sv();sendHi();A.close();if(!NET.peer)netStart(1)};
-function openDress(){
- let h='<h3>✏️ 名前</h3><input id="nm" maxlength="8" value="'+(S.name||'').replace(/"/g,'')+'"><button class="x y" data-a="nm3">名前をかえる</button><h3>🎨 ふくの色</h3>';
- COLS.forEach(c=>h+=`<span class="sw ${c==S.color?'on':''}" style="background:${c}" data-a="col" data-c="${c}"></span>`);
- h+='<h3>🧍 たいけい</h3>';BODIES.forEach((x,i)=>h+=`<button class="hb ${S.bd==i?'on':''}" data-a="bd" data-i="${i}">${x[0]}</button>`);
- h+='<h3>👕 ふくそう</h3>';OUTFITS.forEach((x,i)=>h+=`<button class="hb ${S.o==i?'on':''}" data-a="fit" data-i="${i}">${x}</button>`);
- h+='<h3>🧑 はだの色</h3>';SKINS.forEach(c=>h+=`<span class="sw ${c==S.skin?'on':''}" style="background:${c}" data-a="skin" data-c="${c}"></span>`);
- h+='<h3>💇 かみがた</h3>';HAIRS.forEach((x,i)=>h+=`<button class="hb ${S.hair==i?'on':''}" data-a="hair" data-i="${i}">${x[0]}</button>`);
- h+='<h3>🎨 かみの色</h3>';HCOLS.forEach(c=>h+=`<span class="sw ${c==S.hcol?'on':''}" style="background:${c}" data-a="hcol" data-c="${c}"></span>`);
- h+='<h3>🎩 ぼうし(スター:'+S.coins+')</h3>';
- HATS.forEach(([e,p])=>{h+=`<button class="hb ${S.hat==e?'on':''}" data-a="hat" data-h="${e}">${e||'なし'}<br><small>${S.hats.includes(e)?'もってる':p+'⭐'}</small></button>`});
- h+='<h3>📖 図鑑</h3><div style="font-size:13px;line-height:1.8">';
- for(const k in FT)h+=FT[k].map(f=>f[1]+f[0]+'×'+(S.fish[f[0]]||0)).join(' ')+'<br>';
- h+=BUGS.map(b=>'🦋'+b[0]+'×'+(S.bug[b[0]]||0)).join(' ')+'<br>💕ハート×'+S.hearts+'　🏆トロフィー×'+S.trophy+'</div><button class="x" data-a="close">閉じる</button>';panel(h)}
+let dTab=0;const DTABS=['姿','上','下','靴','コスチューム','アクセ','帽子'];
+function slotBtns(g){return SLOTS[g].map(([n,p],i)=>`<button class="hb ${S[g]==i?'on':''}" data-a="wear" data-g="${g}" data-i="${i}">${n}<br><small>${!p||S.wd.includes(g+i)?'もってる':p+'⭐'}</small></button>`).join('')}
+function openDress(){S.wd=S.wd||[];
+ let h='<div style="margin-bottom:6px">'+DTABS.map((n,i)=>`<button class="hb ${dTab==i?'on':''}" style="padding:5px 8px;font-size:13px" data-a="dtab" data-i="${i}">${n}</button>`).join('')+'</div><div style="font-size:13px">スター:'+S.coins+'</div>';
+ if(dTab==0){
+  h+='<h3>✏️ 名前</h3><input id="nm" maxlength="8" value="'+(S.name||'').replace(/"/g,'')+'"><button class="x y" data-a="nm3">名前をかえる</button>';
+  h+='<h3>🧍 体型</h3>';BODIES.forEach((x,i)=>h+=`<button class="hb ${S.bd==i?'on':''}" data-a="bd" data-i="${i}">${x[0]}</button>`);
+  h+='<h3>🧑 肌の色</h3>';SKINS.forEach(c=>h+=`<span class="sw ${c==S.skin?'on':''}" style="background:${c}" data-a="skin" data-c="${c}"></span>`);
+  h+='<h3>💇 髪型</h3>';HAIRS.forEach((x,i)=>h+=`<button class="hb ${S.hair==i?'on':''}" data-a="hair" data-i="${i}">${x[0]}</button>`);
+  h+='<h3>🎨 髪の色</h3>';HCOLS.forEach(c=>h+=`<span class="sw ${c==S.hcol?'on':''}" style="background:${c}" data-a="hcol" data-c="${c}"></span>`);
+  h+='<h3>📖 図鑑</h3><div style="font-size:13px;line-height:1.8">';
+  for(const k in FT)h+=FT[k].map(f=>f[1]+f[0]+'×'+(S.fish[f[0]]||0)).join(' ')+'<br>';
+  h+=BUGS.map(b=>'🦋'+b[0]+'×'+(S.bug[b[0]]||0)).join(' ')+'<br>💕ハート×'+S.hearts+'　🏆トロフィー×'+S.trophy+'</div>'}
+ if(dTab==1){h+='<h3>👕 上</h3>'+slotBtns('ft')+'<h3>🎨 上の色</h3>';COLS.forEach(c=>h+=`<span class="sw ${c==S.color?'on':''}" style="background:${c}" data-a="col" data-c="${c}"></span>`)}
+ if(dTab==2){h+='<h3>👖 下</h3>'+slotBtns('fb')+'<h3>🎨 下の色</h3>';BCOLS.forEach(c=>h+=`<span class="sw ${c==S.bc?'on':''}" style="background:${c}" data-a="bcol" data-c="${c}"></span>`)}
+ if(dTab==3)h+='<h3>👟 靴</h3>'+slotBtns('fs');
+ if(dTab==4)h+='<h3>🎭 コスチューム</h3><div style="font-size:12px">着ると 上と下は 隠れるよ(色は 上の色/下の色)</div>'+slotBtns('fw');
+ if(dTab==5)h+='<h3>🕶 アクセサリー</h3>'+slotBtns('fa');
+ if(dTab==6){h+='<h3>🎩 帽子</h3>';HATS.forEach(([e,p])=>{h+=`<button class="hb ${S.hat==e?'on':''}" data-a="hat" data-h="${e}">${e||'なし'}<br><small>${S.hats.includes(e)?'もってる':p+'⭐'}</small></button>`})}
+ h+='<button class="x" data-a="close">閉じる</button>';panel(h)}
+A.dtab=d=>{dTab=+d.i;openDress()};
+A.wear=d=>{const g=d.g,i=+d.i,p=SLOTS[g][i][1],id=g+i;S.wd=S.wd||[];
+ if(p&&!S.wd.includes(id)){if(S.coins<p){toast('スターが足りない…('+p+')');sfx.ng();return}S.coins-=p;S.wd.push(id);sfx.coin()}
+ S[g]=i;setFit(P.g,S.bd,fitOf());sv();sendHi();openDress()};
+A.bcol=d=>{S.bc=d.c;setFit(P.g,S.bd,fitOf());sv();sendHi();openDress()};
 A.nm3=()=>{S.name=($('nm').value||'ゲスト').trim().slice(0,8)||'ゲスト';sv();sendHi();toast('名前を かえたよ');openDress()};
-A.skin=d=>{S.skin=d.c;setLook(P.g,S.skin,S.hair,S.hcol);setFit(P.g,S.bd,S.o);sv();sendHi();openDress()};
+A.skin=d=>{S.skin=d.c;setLook(P.g,S.skin,S.hair,S.hcol);setFit(P.g,S.bd,fitOf());sv();sendHi();openDress()};
 A.hair=d=>{S.hair=+d.i;setLook(P.g,S.skin,S.hair,S.hcol);sv();sendHi();openDress()};
 A.hcol=d=>{S.hcol=d.c;setLook(P.g,S.skin,S.hair,S.hcol);sv();sendHi();openDress()};
-A.bd=d=>{S.bd=+d.i;setFit(P.g,S.bd,S.o);sv();sendHi();openDress()};
-A.fit=d=>{S.o=+d.i;setFit(P.g,S.bd,S.o);sv();sendHi();openDress()};
-A.col=d=>{S.color=d.c;P.g.userData.body.material.color.set(S.color);setFit(P.g,S.bd,S.o);sv();sendHi();openDress()};
+A.bd=d=>{S.bd=+d.i;setFit(P.g,S.bd,fitOf());sv();sendHi();openDress()};
+A.col=d=>{S.color=d.c;P.g.userData.body.material.color.set(S.color);setFit(P.g,S.bd,fitOf());sv();sendHi();openDress()};
 A.hat=d=>{const e=d.h,p=HATS.find(x=>x[0]==e)[1];if(!S.hats.includes(e)){if(S.coins<p){toast('スターが足りない…');return}S.coins-=p;S.hats.push(e)}S.hat=e;setHat(P.g,e);sv();sendHi();openDress()};
 function openMis(){dayReset();let h='<h3>📋 デイリーミッション</h3>';
  MIS.forEach(([k,n,t])=>{const v=Math.min(n,S.m[k]||0),done=v>=n,cl=S.cl[k];
