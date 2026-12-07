@@ -73,7 +73,7 @@ scene.add(hemi,sun,sun.target);
 const M=(c,e)=>new THREE.MeshLambertMaterial({color:c,emissive:e||0});
 function mk(geo,mat,x,y,z,cast=true){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=cast;m.receiveShadow=true;return m}
 const day0=()=>new Date().toDateString();
-let S={coins:0,color:'#ff6fa5',hat:'',hats:[''],fish:{},bug:{},m:{},cl:{},day:day0(),hearts:0,name:'',pet:'',pets:[],trophy:0,skin:'#ffe0bd',hair:1,hcol:'#4a2c17'};
+let S={coins:0,color:'#ff6fa5',hat:'',hats:[''],fish:{},bug:{},m:{},cl:{},day:day0(),hearts:0,name:'',pet:'',pets:[],trophy:0,skin:'#ffe0bd',hair:1,hcol:'#4a2c17',bd:0,o:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem('kaia')||'{}'))}catch(e){}
 const sv=()=>{try{localStorage.setItem('kaia',JSON.stringify(S))}catch(e){}};
 const FT={pond:[['フナ','🐟',10,50],['コイ','🐠',20,25],['ナマズ','🐡',40,13],['ザリガニ','🦞',60,8],['ヌシ','🐊',300,4]],
@@ -191,16 +191,27 @@ function setLook(G,skin,style,col){const u=G.userData;u.skin.color.set(skin);con
  if(style==2){hr.add(mk(new THREE.SphereGeometry(.4,10,8),m,0,-.02,-.12));[-1,1].forEach(x=>hr.add(mk(new THREE.SphereGeometry(.17,8,6),m,x*.45,-.12,-.1),mk(new THREE.SphereGeometry(.12,8,6),m,x*.5,-.38,-.1)))}
  if(style==3)hr.add(mk(new THREE.SphereGeometry(.4,10,8),m,0,-.02,-.12),mk(new THREE.BoxGeometry(.78,.95,.2),m,0,-.4,-.3));
  if(style==4){hr.add(mk(new THREE.SphereGeometry(.4,10,8),m,0,-.02,-.12),mk(new THREE.SphereGeometry(.14,8,6),m,0,.1,-.5),mk(new THREE.CylinderGeometry(.08,.05,.6,6),m,0,-.2,-.55))}}
+const BODIES=[['ふつう',1],['ふっくら',1.3],['すらり',.82]];
+const OUTFITS=['Tシャツ','スカート','パーカー','サロペット','ぼうけん'];
+function setFit(G,bd,o){const u=G.userData,w=(BODIES[bd]||BODIES[0])[1],c=u.body.material.color,of=u.ofg;
+ while(of.children.length)of.remove(of.children[0]);
+ u.body.scale.set(w,1,w);u.a1.position.x=-.46*w;u.a2.position.x=.46*w;u.l1.position.x=-.17*w;u.l2.position.x=.17*w;of.scale.set(w,1,w);
+ const dk=c.clone().multiplyScalar(.75);let pants=0x3a3a55;
+ if(o==1){pants=u.skin.color.getHex();of.add(mk(new THREE.CylinderGeometry(.4,.68,.5,14),M(c),0,.78,0))}
+ if(o==2){pants=0x555a6e;of.add(mk(new THREE.SphereGeometry(.3,10,8),M(dk),0,1.45,-.3),mk(new THREE.BoxGeometry(.5,.2,.1),M(dk),0,.8,.4))}
+ if(o==3){pants=0x4a78c8;of.add(mk(new THREE.BoxGeometry(.52,.45,.06),M(0x4a78c8),0,1.0,.4),mk(new THREE.BoxGeometry(.08,.5,.06),M(0x4a78c8),-.18,1.3,.36),mk(new THREE.BoxGeometry(.08,.5,.06),M(0x4a78c8),.18,1.3,.36))}
+ if(o==4){pants=0x6b4a2b;of.add(mk(new THREE.CylinderGeometry(.43,.43,.12,14),M(0x6b3a1a),0,.62,0),mk(new THREE.BoxGeometry(.9,1.1,.06),M(0xcc2233),0,1.0,-.46))}
+ u.l1.material.color.setHex(pants);u.l2.material.color.setHex(pants)}
 function mkChar(color,hat,name){
  const G=new THREE.Group(),skin=M(0xffe0bd);
  const body=mk(new THREE.CylinderGeometry(.34,.42,.9,14),M(color),0,.95,0),head=mk(new THREE.SphereGeometry(.4,16,12),skin,0,1.75,0);
  const eg=new THREE.SphereGeometry(.05,8,6),em=M(0x222222);
  const lg=new THREE.CylinderGeometry(.12,.12,.55,8);lg.translate(0,-.275,0);const ag=new THREE.CylinderGeometry(.09,.09,.6,8);ag.translate(0,-.3,0);
  const l1=mk(lg,M(0x3a3a55),-.17,.55,0),l2=mk(lg,M(0x3a3a55),.17,.55,0),a1=mk(ag,skin,-.46,1.3,0),a2=mk(ag,skin,.46,1.3,0);
- const hg=new THREE.Group();hg.position.y=2.1;const hrg=new THREE.Group();hrg.position.y=1.75;const t=mkTag(name);t.position.y=2.9;
+ const hg=new THREE.Group();hg.position.y=2.1;const hrg=new THREE.Group();hrg.position.y=1.75;const ofg=new THREE.Group();const t=mkTag(name);t.position.y=2.9;
  const deck=mk(new THREE.BoxGeometry(.6,.08,1.5),M(0xff4466),0,.06,0);deck.visible=false;
- G.add(body,head,mk(eg,em,-.14,1.8,.36,false),mk(eg,em,.14,1.8,.36,false),l1,l2,a1,a2,hg,hrg,t,deck);
- G.userData={body,l1,l2,a1,a2,hg,hrg,skin,tag:t,name,deck,ph:0,amp:0};setHat(G,hat);scene.add(G);return G}
+ G.add(body,head,mk(eg,em,-.14,1.8,.36,false),mk(eg,em,.14,1.8,.36,false),l1,l2,a1,a2,hg,hrg,ofg,t,deck);
+ G.userData={body,l1,l2,a1,a2,hg,hrg,ofg,skin,tag:t,name,deck,ph:0,amp:0};setHat(G,hat);scene.add(G);return G}
 function anim(G,mv,dt,fish){const u=G.userData;u.ph+=dt*11*mv;u.amp+=((mv?1:0)-u.amp)*Math.min(1,dt*10);
  u.l1.rotation.x=Math.sin(u.ph)*.8*u.amp;u.l2.rotation.x=-u.l1.rotation.x;u.a1.rotation.x=-u.l1.rotation.x;u.a2.rotation.x=fish?-1.3:u.l1.rotation.x}
 function turn(G,t,dt){let d=t-G.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));G.rotation.y+=d*Math.min(1,dt*12)}
@@ -220,7 +231,7 @@ const NOTES=[261.6,293.7,329.6,349.2,392,440,493.9,523.3];
 const sfx={coin:()=>snd(988,.12,'square',.06,1318),ok:()=>{snd(523,.12,'triangle',.1);setTimeout(()=>snd(784,.2,'triangle',.1),110)},ng:()=>snd(300,.3,'sawtooth',.07,120),jump:()=>snd(300,.1,'sine',.06,600)};
 // ===== 自分
 const P={x:0,z:8,y:0,vy:0,ry:0,g:mkChar(S.color,S.hat,S.name||'あなた'),say:'',sayT:0,pet:null,board:false};
-setLook(P.g,S.skin,S.hair,S.hcol);
+setLook(P.g,S.skin,S.hair,S.hcol);setFit(P.g,S.bd,S.o);
 function setPet(k){if(P.pet){scene.remove(P.pet.g);P.pet=null}S.pet=k;if(k)P.pet={g:mkPet(k),x:P.x,z:P.z};sv()}
 if(S.pet&&!PETS[S.pet])S.pet=null;
 if(S.pet)setPet(S.pet);
@@ -266,7 +277,8 @@ $('cx').onclick=closeChat;
 // ===== リモートプレイヤー
 const RP=new Map();
 function rpGet(u){let r=RP.get(u);if(!r){const g=mkChar('#ff6fa5','','ゲスト');g.visible=false;r={u,g,x:0,z:0,y:0,tx:0,tz:0,ty:0,ry:0,mv:0,f:0,last:performance.now(),first:1,name:'ゲスト',h:'',pk:'',pet:null,say:'',st:0,c:''};RP.set(u,r)}return r}
-function rpLook(r,name,c,h,pk,lv){const lb=name+' Lv'+(lv||1);if(r.label!=lb){r.label=lb;r.name=name;r.g.userData.tag.userData.set(lb,r.say)}if(r.c!=c){r.c=c;r.g.userData.body.material.color.set(c)}
+const okK=k=>{if(!Array.isArray(k))return[SKINS[0],1,HCOLS[1],0,0];const n=v=>Number.isInteger(v)?v:0;return[SKINS.includes(k[0])?k[0]:SKINS[0],Math.min(4,Math.max(0,n(k[1]))),HCOLS.includes(k[2])?k[2]:HCOLS[1],Math.min(2,Math.max(0,n(k[3]))),Math.min(4,Math.max(0,n(k[4])))]};
+function rpLook(r,name,c,h,pk,lv,k){k=k||okK();const lb=name+' Lv'+(lv||1);if(r.label!=lb){r.label=lb;r.name=name;r.g.userData.tag.userData.set(lb,r.say)}const kk=k.join()+c;if(r.kk!=kk){r.c=c;r.kk=kk;r.g.userData.body.material.color.set(c);setLook(r.g,k[0],k[1],k[2]);setFit(r.g,k[3],k[4])}
  if(r.h!=h){r.h=h;setHat(r.g,h)}if(r.pk!=pk){if(r.pet){scene.remove(r.pet.g);r.pet=null}if(pk)r.pet={g:mkPet(pk),x:r.x,z:r.z};r.pk=pk}}
 function rpDel(u){const r=RP.get(u);if(!r)return;scene.remove(r.g);if(r.pet)scene.remove(r.pet.g);RP.delete(u)}
 function rpClear(){[...RP.keys()].forEach(rpDel)}
@@ -276,8 +288,9 @@ const NET={peer:null,host:false,conns:[],hc:null,room:0,uid:Math.random().toStri
 const ROOMS=6;
 function netStat(t){NET.st=t}
 const lvOf=()=>Math.floor(Math.sqrt((S.earn||0)/40))+1;
-function myHi(){return{t:'hi',u:NET.uid,n:S.name||'ゲスト',c:S.color,h:S.hat,p:S.pet,l:lvOf()}}
-function sendHi(){if(NET.host)NET.hi[NET.uid]=myHi();sendNet({t:'hi',n:S.name||'ゲスト',c:S.color,h:S.hat,p:S.pet,l:lvOf()})}
+const myK=()=>[S.skin,S.hair,S.hcol,S.bd,S.o];
+function myHi(){return{t:'hi',u:NET.uid,n:S.name||'ゲスト',c:S.color,h:S.hat,p:S.pet,l:lvOf(),k:myK()}}
+function sendHi(){if(NET.host)NET.hi[NET.uid]=myHi();sendNet({t:'hi',n:S.name||'ゲスト',c:S.color,h:S.hat,p:S.pet,l:lvOf(),k:myK()})}
 function relay(d,from){for(const c of NET.conns)if(c!==from&&c.open){try{c.send(d)}catch(e){}}}
 function sendNet(d){d.u=NET.uid;if(NET.host)relay(d,null);else if(NET.hc&&NET.hc.open&&NET.on){try{NET.hc.send(d)}catch(e){}}}
 function netStop(){NET.tok++;clearTimeout(NET.timer);try{NET.conns.forEach(c=>c.close())}catch(e){}try{NET.hc&&NET.hc.close()}catch(e){}try{NET.peer&&NET.peer.destroy()}catch(e){}
@@ -316,7 +329,7 @@ function hostAccept(c){
  c.on('error',()=>{})}
 const num=v=>Number.isFinite(+v)?+v:0;
 function onMsg(d){if(!d||d.u===NET.uid||typeof d.u!='string')return;
- if(d.t=='hi'){const r=rpGet(d.u);rpLook(r,String(d.n||'ゲスト').slice(0,8),/^#[0-9a-f]{6}$/i.test(d.c)?d.c:'#ff6fa5',HATS.some(h=>h[0]==d.h)?d.h:'',PETS[d.p]?d.p:'',num(d.l)||1)}
+ if(d.t=='hi'){const r=rpGet(d.u);rpLook(r,String(d.n||'ゲスト').slice(0,8),/^#[0-9a-f]{6}$/i.test(d.c)?d.c:'#ff6fa5',HATS.some(h=>h[0]==d.h)?d.h:'',PETS[d.p]?d.p:'',num(d.l)||1,okK(d.k))}
  else if(d.t=='s'){const r=rpGet(d.u);r.tx=Math.max(-B,Math.min(B,num(d.x)));r.tz=Math.max(-B,Math.min(B,num(d.z)));r.ty=Math.max(-1,Math.min(15,num(d.y)));r.ry=num(d.r);r.mv=d.m?1:0;r.f=d.f?1:0;r.last=performance.now();
   if(r.first){r.first=0;r.x=r.tx;r.z=r.tz;r.y=r.ty;r.g.visible=true}}
  else if(d.t=='c'){const r=rpGet(d.u),txt=clean(String(d.x||'').slice(0,30));r.say=txt;r.st=5;addLog(r.name,txt,'#fff')}
@@ -484,6 +497,8 @@ A.nm2=()=>{S.name=($('nm').value||'ゲスト').trim().slice(0,8)||'ゲスト';sv
 function openDress(){
  let h='<h3>✏️ 名前</h3><input id="nm" maxlength="8" value="'+(S.name||'').replace(/"/g,'')+'"><button class="x y" data-a="nm3">名前をかえる</button><h3>🎨 ふくの色</h3>';
  COLS.forEach(c=>h+=`<span class="sw ${c==S.color?'on':''}" style="background:${c}" data-a="col" data-c="${c}"></span>`);
+ h+='<h3>🧍 たいけい</h3>';BODIES.forEach((x,i)=>h+=`<button class="hb ${S.bd==i?'on':''}" data-a="bd" data-i="${i}">${x[0]}</button>`);
+ h+='<h3>👕 ふくそう</h3>';OUTFITS.forEach((x,i)=>h+=`<button class="hb ${S.o==i?'on':''}" data-a="fit" data-i="${i}">${x}</button>`);
  h+='<h3>🧑 はだの色</h3>';SKINS.forEach(c=>h+=`<span class="sw ${c==S.skin?'on':''}" style="background:${c}" data-a="skin" data-c="${c}"></span>`);
  h+='<h3>💇 かみがた</h3>';HAIRS.forEach((x,i)=>h+=`<button class="hb ${S.hair==i?'on':''}" data-a="hair" data-i="${i}">${x[0]}</button>`);
  h+='<h3>🎨 かみの色</h3>';HCOLS.forEach(c=>h+=`<span class="sw ${c==S.hcol?'on':''}" style="background:${c}" data-a="hcol" data-c="${c}"></span>`);
@@ -493,10 +508,12 @@ function openDress(){
  for(const k in FT)h+=FT[k].map(f=>f[1]+f[0]+'×'+(S.fish[f[0]]||0)).join(' ')+'<br>';
  h+=BUGS.map(b=>'🦋'+b[0]+'×'+(S.bug[b[0]]||0)).join(' ')+'<br>💕ハート×'+S.hearts+'　🏆トロフィー×'+S.trophy+'</div><button class="x" data-a="close">閉じる</button>';panel(h)}
 A.nm3=()=>{S.name=($('nm').value||'ゲスト').trim().slice(0,8)||'ゲスト';sv();sendHi();toast('名前を かえたよ');openDress()};
-A.skin=d=>{S.skin=d.c;setLook(P.g,S.skin,S.hair,S.hcol);sv();openDress()};
-A.hair=d=>{S.hair=+d.i;setLook(P.g,S.skin,S.hair,S.hcol);sv();openDress()};
-A.hcol=d=>{S.hcol=d.c;setLook(P.g,S.skin,S.hair,S.hcol);sv();openDress()};
-A.col=d=>{S.color=d.c;P.g.userData.body.material.color.set(S.color);sv();sendHi();openDress()};
+A.skin=d=>{S.skin=d.c;setLook(P.g,S.skin,S.hair,S.hcol);setFit(P.g,S.bd,S.o);sv();sendHi();openDress()};
+A.hair=d=>{S.hair=+d.i;setLook(P.g,S.skin,S.hair,S.hcol);sv();sendHi();openDress()};
+A.hcol=d=>{S.hcol=d.c;setLook(P.g,S.skin,S.hair,S.hcol);sv();sendHi();openDress()};
+A.bd=d=>{S.bd=+d.i;setFit(P.g,S.bd,S.o);sv();sendHi();openDress()};
+A.fit=d=>{S.o=+d.i;setFit(P.g,S.bd,S.o);sv();sendHi();openDress()};
+A.col=d=>{S.color=d.c;P.g.userData.body.material.color.set(S.color);setFit(P.g,S.bd,S.o);sv();sendHi();openDress()};
 A.hat=d=>{const e=d.h,p=HATS.find(x=>x[0]==e)[1];if(!S.hats.includes(e)){if(S.coins<p){toast('スターが足りない…');return}S.coins-=p;S.hats.push(e)}S.hat=e;setHat(P.g,e);sv();sendHi();openDress()};
 function openMis(){dayReset();let h='<h3>📋 デイリーミッション</h3>';
  MIS.forEach(([k,n,t])=>{const v=Math.min(n,S.m[k]||0),done=v>=n,cl=S.cl[k];
