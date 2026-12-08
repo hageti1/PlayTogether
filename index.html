@@ -61,10 +61,10 @@ addEventListener('load',function(){if(typeof THREE==='undefined')show('Three.js 
 const $=id=>document.getElementById(id);
 if(typeof THREE==='undefined'){document.body.innerHTML='<p style="padding:20px">Three.jsを読み込めませんでした。ネット接続を確認してください。</p>';throw 0}
 const R=new THREE.WebGLRenderer({antialias:true});
-R.setPixelRatio(Math.min(devicePixelRatio||1,1.75));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+R.setPixelRatio(Math.min(devicePixelRatio||1,1.25));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
 document.body.prepend(R.domElement);
-const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(60,1,.1,260);
-scene.background=new THREE.Color(0x8fd3ff);scene.fog=new THREE.Fog(0x8fd3ff,50,150);
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(60,1,.1,380);
+scene.background=new THREE.Color(0x8fd3ff);scene.fog=new THREE.Fog(0x8fd3ff,60,185);
 function rs(){R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
 addEventListener('resize',rs);rs();
 const hemi=new THREE.HemisphereLight(0xffffff,0x4a7a3a,.8),sun=new THREE.DirectionalLight(0xfff2cc,.9);
@@ -73,7 +73,7 @@ scene.add(hemi,sun,sun.target);
 const M=(c,e)=>new THREE.MeshLambertMaterial({color:c,emissive:e||0});
 function mk(geo,mat,x,y,z,cast=true){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=cast;m.receiveShadow=true;return m}
 const day0=()=>new Date().toDateString();
-let S={coins:0,color:'#ff6fa5',hat:'',hats:[''],fish:{},bug:{},m:{},cl:{},day:day0(),hearts:0,name:'',pet:'',pets:[],trophy:0,skin:'#ffe0bd',hair:1,hcol:'#4a2c17',bd:0,ft:0,fb:0,fs:1,fw:0,fa:0,bc:'#3a3a55',wd:[]};
+let S={coins:0,color:'#ff6fa5',hat:'',hats:[''],fish:{},bug:{},m:{},cl:{},day:day0(),hearts:0,name:'',pet:'',pets:[],trophy:0,skin:'#ffe0bd',hair:1,hcol:'#4a2c17',bd:0,ft:0,fb:0,fs:1,fw:0,fa:0,bc:'#3a3a55',wd:[],vo:[],veh:''};
 try{Object.assign(S,JSON.parse(localStorage.getItem('kaia')||'{}'))}catch(e){}
 const sv=()=>{try{localStorage.setItem('kaia',JSON.stringify(S))}catch(e){}};
 const FT={pond:[['フナ','🐟',10,50],['コイ','🐠',20,25],['ナマズ','🐡',40,13],['ザリガニ','🦞',60,8],['ヌシ','🐊',300,4]],
@@ -87,16 +87,20 @@ const MIS=[['fish',5,'魚を5回 つる'],['bug',2,'虫を2匹 捕まえる'],['
 function dayReset(){if(S.day!=day0()){S.day=day0();S.m={};S.cl={};sv()}}
 function mis(k){dayReset();S.m[k]=(S.m[k]||0)+1;sv()}
 let seed=11;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
-const B=53;
+const B=53,zlim=x=>66,VSP={bike:11,kick:9.5,hover:13};let onBoat=false;
 const inR=(x,z,r,p)=>x>r.x-p&&x<r.x+r.w+p&&z>r.z-p&&z<r.z+r.d+p;
 function block(o,r,p=0){if(inR(o.x,o.z,r,-p)){const d=[o.x-r.x+p,r.x+r.w-o.x+p,o.z-r.z+p,r.z+r.d-o.z+p],m=Math.min(...d);
  if(m==d[0])o.x=r.x-p;else if(m==d[1])o.x=r.x+r.w+p;else if(m==d[2])o.z=r.z-p;else o.z=r.z+r.d+p}}
 const rects=[],boxes=[];
+const LAND=[{x:-53,z:-53,w:106,d:106},{x:-1.8,z:52,w:3.6,d:15},{x:-4.5,z:61,w:9,d:5}];
+const walk=(x,z)=>LAND.some(r=>x>=r.x&&x<=r.x+r.w&&z>=r.z&&z<=r.z+r.d);
+function walkFix(){if(P.px===undefined){P.px=P.x;P.pz=P.z}if(walk(P.x,P.z)){P.px=P.x;P.pz=P.z;return}if(walk(P.x,P.pz))P.z=P.pz;else if(walk(P.px,P.z))P.x=P.px;else{P.x=P.px;P.z=P.pz}}
+const LOTS=[{x:23,z:38,w:14,d:8},{x:-10,z:13.5,w:6,d:6},{x:30,z:5,w:26,d:12},{x:-56,z:5,w:26,d:12},{x:13,z:16,w:14,d:19},{x:-19,z:11.5,w:4,d:4},{x:-11,z:-5.5,w:4,d:4},{x:-24,z:3,w:6,d:7}];
 // ===== 地形
 const cvs=document.createElement('canvas');cvs.width=cvs.height=64;{const x=cvs.getContext('2d');x.fillStyle='#7ec850';x.fillRect(0,0,64,64);x.fillStyle='#86cf55';x.fillRect(0,0,32,32);x.fillRect(32,32,32,32)}
 const gt=new THREE.CanvasTexture(cvs);gt.wrapS=gt.wrapT=THREE.RepeatWrapping;gt.repeat.set(55,55);gt.magFilter=THREE.NearestFilter;
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(110,110),new THREE.MeshLambertMaterial({map:gt}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
-const sea=new THREE.Mesh(new THREE.PlaneGeometry(700,700),new THREE.MeshPhongMaterial({color:0x2a8fdc,shininess:80}));sea.rotation.x=-Math.PI/2;sea.position.y=-.4;scene.add(sea);
+const sea=new THREE.Mesh(new THREE.PlaneGeometry(700,700),new THREE.MeshPhongMaterial({color:0x2a8fdc,shininess:80}));sea.rotation.x=-Math.PI/2;sea.position.y=-.4;sea.position.x=60;sea.scale.set(2.4,2,1);scene.add(sea);
 scene.add(mk(new THREE.BoxGeometry(110,.04,11),M(0xf2e2a8),0,.02,49.5,false));
 scene.add(mk(new THREE.BoxGeometry(100,.03,3),M(0xe8d6a0),0,.025,0,false),mk(new THREE.BoxGeometry(3,.03,86),M(0xe8d6a0),0,.025,4,false));
 scene.add(mk(new THREE.CylinderGeometry(12,12,.06,40),M(0xd9d2c3),0,.04,0,false));
@@ -131,8 +135,8 @@ building(-30,-26,16,12,6,0xffe2a0,0xc0392b,'学校');
 building(-32,12,12,9,5,0xc8a2ff,0xff6fa5,'ファッションセンター');
 building(26,20,10,9,5,0xfff0c8,0xe0605a,'マイハウス');
 building(-10,-12,6,4,3.5,0x7be0d0,0x2c8c80,'案内所');
-scene.add(mk(new THREE.BoxGeometry(3,1.4,2),M(0xffd23f),-16,.7,6),mk(new THREE.BoxGeometry(3.6,.2,2.6),M(0xe0605a),-16,1.9,6));rects.push({x:-17.5,z:5,w:3,d:2});
-sign('ホットドッグ',-16,3.6,6,5);
+scene.add(mk(new THREE.BoxGeometry(3,1.4,2),M(0xffd23f),-21,.7,6),mk(new THREE.BoxGeometry(3.6,.2,2.6),M(0xe0605a),-21,1.9,6));rects.push({x:-22.5,z:5,w:3,d:2});
+
 const balloon=new THREE.Group();balloon.add(mk(new THREE.SphereGeometry(2.4,16,12),M(0xff4444),0,4.4,0),mk(new THREE.BoxGeometry(1.4,.9,1.4),M(0x8a5a3b),0,.7,0));
 [-.6,.6].forEach(o=>balloon.add(mk(new THREE.CylinderGeometry(.04,.04,2.6,4),M(0x333333),o,1.9,0,false)));
 balloon.position.set(12,0,-14);scene.add(balloon);sign('エアバルーン',12,8,-14,5);
@@ -170,7 +174,7 @@ const arena={x:-52,z:-12,w:18,d:18},AC0={x:arena.x+arena.w/2,z:arena.z+arena.d/2
 scene.add(mk(new THREE.BoxGeometry(arena.w,.05,arena.d),M(0xffd1e8),AC0.x,.03,AC0.z,false));sign('ゲーム広場',AC0.x,3,arena.z-1,6);
 // 木
 const trees=[];
-while(trees.length<60){const x=(rnd()-.5)*104,z=(rnd()-.5)*96-3;if(rects.some(r=>inR(x,z,r,4))||inR(x,z,arena,4)||inR(x,z,stage,4)||inR(x,z,{x:-47,z:29,w:14,d:14},3)||Math.hypot(x,z)<14||Math.abs(z)<3||Math.abs(x)<3||(z<-42&&z>-51&&x>C.x0-4&&x<C.fin+4)||Math.hypot(x-PG.x,z-PG.z)<9||z>44||Math.hypot(x-12,z+14)<5||(Math.abs(x-10)<7&&Math.abs(z-26)<8)||inR(x,z,{x:38,z:-8,w:14,d:14},3)||inR(x,z,{x:24,z:29,w:14,d:8},1))continue;
+while(trees.length<60){const x=(rnd()-.5)*104,z=(rnd()-.5)*96-3;if(rects.some(r=>inR(x,z,r,4))||LOTS.some(l=>inR(x,z,l,2))||inR(x,z,arena,4)||inR(x,z,stage,4)||inR(x,z,{x:-47,z:29,w:14,d:14},3)||Math.hypot(x,z)<14||Math.abs(z)<3||Math.abs(x)<3||(z<-42&&z>-51&&x>C.x0-4&&x<C.fin+4)||Math.hypot(x-PG.x,z-PG.z)<9||z>44||Math.hypot(x-12,z+14)<5||(Math.abs(x-10)<7&&Math.abs(z-26)<8)||inR(x,z,{x:38,z:-8,w:14,d:14},3)||inR(x,z,{x:24,z:29,w:14,d:8},1))continue;
  const s=.8+rnd()*.7;trees.push({x,z});scene.add(mk(new THREE.CylinderGeometry(.3*s,.4*s,2*s,6),M(0x7a4e2d),x,s,z),mk(new THREE.ConeGeometry(1.8*s,3*s,7),M(0x3e9e43),x,3*s,z),mk(new THREE.ConeGeometry(1.3*s,2.4*s,7),M(0x4fb957),x,4.6*s,z))}
 {const a=new Float32Array(600);for(let i=0;i<200;i++){const u=Math.random()*6.28,v=Math.random()*1.4+.1,r=120;a[i*3]=Math.cos(u)*Math.cos(v)*r;a[i*3+1]=Math.sin(v)*r;a[i*3+2]=Math.sin(u)*Math.cos(v)*r}
  var stars=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(a,3)),new THREE.PointsMaterial({color:0xffffff,size:2,sizeAttenuation:false,fog:false,transparent:true,depthWrite:false}));scene.add(stars)}
@@ -252,16 +256,24 @@ function setFit(G,bd,f){const u=G.userData,w=(BODIES[bd]||BODIES[0])[1],of=u.ofg
  if(ac==6){part(of,new THREE.ConeGeometry(.14,.7,8),0xe8742a,0,.7,-.55,-1.1);part(of,sph(.08),WH,0,.45,-.85)}
  if(ac==7){part(of,new THREE.TorusGeometry(.3,.09,8,14),0xcc2233,0,1.42,0,Math.PI/2);part(of,box(.14,.5,.06),0xcc2233,.15,1.15,.36)}
 }
+function mkVeh(k){const g=new THREE.Group(),T=THREE;
+ if(k=='bike'){[-.75,.75].forEach(z=>{const w=mk(new T.TorusGeometry(.42,.07,6,14),M(0x222222),0,.46,z,false);w.rotation.y=Math.PI/2;g.add(w)});
+  g.add(mk(new T.BoxGeometry(.1,.1,1.6),M(0xe0605a),0,.62,0,false),mk(new T.BoxGeometry(.1,.5,.1),M(0xe0605a),0,.85,.42,false),mk(new T.BoxGeometry(.7,.08,.08),M(0x333333),0,1.1,.7,false),mk(new T.BoxGeometry(.3,.08,.5),M(0x333333),0,.98,-.35,false))}
+ if(k=='kick'){g.add(mk(new T.BoxGeometry(.5,.08,1.5),M(0x59b8ff),0,.22,0,false),mk(new T.BoxGeometry(.08,1.1,.08),M(0x333333),0,.78,.65,false),mk(new T.BoxGeometry(.7,.08,.08),M(0x333333),0,1.3,.65,false));
+  [-.6,.6].forEach(z=>{const w=mk(new T.CylinderGeometry(.14,.14,.12,8),M(0x222222),0,.14,z,false);w.rotation.z=Math.PI/2;g.add(w)})}
+ if(k=='hover'){g.add(mk(new T.BoxGeometry(.85,.1,1.8),M(0xb388ff,0x6a3aff),0,.12,0,false),mk(new T.CylinderGeometry(.5,.5,.04,12),M(0x59ffe0,0x2affd0),0,.03,0,false))}
+ return g}
+function setVeh(G,k){const v=G.userData.vhg;while(v.children.length)v.remove(v.children[0]);if(k)v.add(mkVeh(k))}
 function mkChar(color,hat,name){
  const G=new THREE.Group(),skin=M(0xffe0bd);
  const body=mk(new THREE.CylinderGeometry(.34,.42,.9,14),M(color),0,.95,0),head=mk(new THREE.SphereGeometry(.4,16,12),skin,0,1.75,0);
  const eg=new THREE.SphereGeometry(.05,8,6),em=M(0x222222);
  const lg=new THREE.CylinderGeometry(.12,.12,.55,8);lg.translate(0,-.275,0);const ag=new THREE.CylinderGeometry(.09,.09,.6,8);ag.translate(0,-.3,0);
  const l1=mk(lg,M(0x3a3a55),-.17,.55,0),l2=mk(lg,M(0x3a3a55),.17,.55,0),a1=mk(ag,skin,-.46,1.3,0),a2=mk(ag,skin,.46,1.3,0);
- const hg=new THREE.Group();hg.position.y=2.1;const hrg=new THREE.Group();hrg.position.y=1.75;const ofg=new THREE.Group();const t=mkTag(name);t.position.y=2.9;
+ const hg=new THREE.Group();hg.position.y=2.1;const hrg=new THREE.Group();hrg.position.y=1.75;const ofg=new THREE.Group();const vhg=new THREE.Group();const t=mkTag(name);t.position.y=2.9;
  const deck=mk(new THREE.BoxGeometry(.6,.08,1.5),M(0xff4466),0,.06,0);deck.visible=false;
- G.add(body,head,mk(eg,em,-.14,1.8,.36,false),mk(eg,em,.14,1.8,.36,false),l1,l2,a1,a2,hg,hrg,ofg,t,deck);
- G.userData={body,head,l1,l2,a1,a2,hg,hrg,ofg,skin,tag:t,name,deck,ph:0,amp:0};setHat(G,hat);scene.add(G);return G}
+ G.add(body,head,mk(eg,em,-.14,1.8,.36,false),mk(eg,em,.14,1.8,.36,false),l1,l2,a1,a2,hg,hrg,ofg,vhg,t,deck);
+ G.userData={body,head,l1,l2,a1,a2,hg,hrg,ofg,vhg,skin,tag:t,name,deck,ph:0,amp:0};setHat(G,hat);scene.add(G);return G}
 function anim(G,mv,dt,fish){const u=G.userData;u.ph+=dt*11*mv;u.amp+=((mv?1:0)-u.amp)*Math.min(1,dt*10);
  u.l1.rotation.x=Math.sin(u.ph)*.8*u.amp;u.l2.rotation.x=-u.l1.rotation.x;u.a1.rotation.x=-u.l1.rotation.x;u.a2.rotation.x=fish?-1.3:u.l1.rotation.x}
 function turn(G,t,dt){let d=t-G.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));G.rotation.y+=d*Math.min(1,dt*12)}
@@ -281,17 +293,17 @@ const NOTES=[261.6,293.7,329.6,349.2,392,440,493.9,523.3];
 const sfx={coin:()=>snd(988,.12,'square',.06,1318),ok:()=>{snd(523,.12,'triangle',.1);setTimeout(()=>snd(784,.2,'triangle',.1),110)},ng:()=>snd(300,.3,'sawtooth',.07,120),jump:()=>snd(300,.1,'sine',.06,600)};
 // ===== 自分
 const P={x:0,z:8,y:0,vy:0,ry:0,g:mkChar(S.color,S.hat,S.name||'あなた'),say:'',sayT:0,pet:null,board:false};
-setLook(P.g,S.skin,S.hair,S.hcol);setFit(P.g,S.bd,fitOf());
+setLook(P.g,S.skin,S.hair,S.hcol);setFit(P.g,S.bd,fitOf());if(!VSP[S.veh])S.veh='';setVeh(P.g,S.veh);
 function setPet(k){if(P.pet){scene.remove(P.pet.g);P.pet=null}S.pet=k;if(k)P.pet={g:mkPet(k),x:P.x,z:P.z};sv()}
 if(S.pet&&!PETS[S.pet])S.pet=null;
 if(S.pet)setPet(S.pet);
 const INT=[];
 function npc(name,x,z,hat,col,label,fn){const g=mkChar(col,hat,name);g.position.set(x,0,z);g.userData.tag.userData.set(name,'❗');INT.push({x,z,r:3.4,l:label,f:fn})}
-npc('ガイド',-6,-7,'🎀','#59b8ff','📋ミッション',()=>openMis());
+npc('ガイド',-9,-3.5,'🎀','#59b8ff','📋ミッション',()=>openMis());
 npc('ゲームの人',25,0.8,'🎩','#ff8a3d','🎮ゲームパーティー',()=>openGC());
 npc('先生',-22,-12.2,'🎓','#7be07b','📚授業',()=>startQuiz());
 npc('スタイリスト',-26,22.5,'🎀','#b388ff','👗着替え',()=>openDress());
-npc('ホットドッグ屋',-16,8.4,'🎩','#ffd23f','🌭買う',()=>openHot());
+npc('ホットドッグ屋',-21,8.4,'🎩','#ffd23f','🌭買う',()=>openHot());
 npc('ペットや',-12,24,'🎀','#ff8a3d','🐱ペット',()=>openPet());
 npc('旅行会社',4,-9,'🎩','#444','🌐ルーム',()=>openRooms());
 INT.push({x:12,z:-12,r:3.4,l:'🎈乗る',f:()=>rideBalloon()},{x:31,z:30.8,r:2.8,l:'🏠パーティー',f:()=>homeParty()},{x:31,z:35.6,r:3,l:'🛋デコ',f:()=>openDeco()},{x:44,z:6.5,r:3.6,l:'🗼無限の塔',f:()=>startGame('tower',1)},
@@ -326,10 +338,12 @@ $('ci').addEventListener('keydown',e=>{if(e.key=='Enter'){$('cs').click()}e.stop
 $('cx').onclick=closeChat;
 // ===== リモートプレイヤー
 const RP=new Map();
+function rideVis(r){if(r.vv===r.v)return;r.vv=r.v;if(r.rg){r.g.remove(r.rg);r.rg=null}
+ if(r.v==1&&window.mkBoat){r.rg=mkBoat();r.rg.position.y=-.65;r.g.add(r.rg)}else if(r.v==2&&window.mkJet){r.rg=mkJet(0xffd23f);r.rg.rotation.y=-Math.PI/2;r.rg.position.y=-2.4;r.g.add(r.rg)}}
 function rpGet(u){let r=RP.get(u);if(!r){const g=mkChar('#ff6fa5','','ゲスト');g.visible=false;r={u,g,x:0,z:0,y:0,tx:0,tz:0,ty:0,ry:0,mv:0,f:0,last:performance.now(),first:1,name:'ゲスト',h:'',pk:'',pet:null,say:'',st:0,c:''};RP.set(u,r)}return r}
-const okK=k=>{const D=[SKINS[0],1,HCOLS[1],0,0,0,1,0,0,BCOLS[0]];if(!Array.isArray(k))return D;const n=(v,m)=>Number.isInteger(v)?Math.min(m,Math.max(0,v)):0;
- return[SKINS.includes(k[0])?k[0]:D[0],n(k[1],4),HCOLS.includes(k[2])?k[2]:D[2],n(k[3],2),n(k[4],TOPS.length-1),n(k[5],BOTS.length-1),n(k[6],SHOES.length-1),n(k[7],WEARS.length-1),n(k[8],ACCS.length-1),BCOLS.includes(k[9])?k[9]:D[9]]};
-function rpLook(r,name,c,h,pk,lv,k){k=k||okK();const lb=name+' Lv'+(lv||1);if(r.label!=lb){r.label=lb;r.name=name;r.g.userData.tag.userData.set(lb,r.say)}const kk=k.join()+c;if(r.kk!=kk){r.c=c;r.kk=kk;r.g.userData.body.material.color.set(c);setLook(r.g,k[0],k[1],k[2]);setFit(r.g,k[3],k.slice(4))}
+const okK=k=>{const D=[SKINS[0],1,HCOLS[1],0,0,0,1,0,0,BCOLS[0],''];if(!Array.isArray(k))return D;const n=(v,m)=>Number.isInteger(v)?Math.min(m,Math.max(0,v)):0;
+ return[SKINS.includes(k[0])?k[0]:D[0],n(k[1],4),HCOLS.includes(k[2])?k[2]:D[2],n(k[3],2),n(k[4],TOPS.length-1),n(k[5],BOTS.length-1),n(k[6],SHOES.length-1),n(k[7],WEARS.length-1),n(k[8],ACCS.length-1),BCOLS.includes(k[9])?k[9]:D[9],['bike','kick','hover'].includes(k[10])?k[10]:'']};
+function rpLook(r,name,c,h,pk,lv,k){k=k||okK();const lb=name+' Lv'+(lv||1);if(r.label!=lb){r.label=lb;r.name=name;r.g.userData.tag.userData.set(lb,r.say)}const kk=k.join()+c;if(r.kk!=kk){r.c=c;r.kk=kk;r.g.userData.body.material.color.set(c);setLook(r.g,k[0],k[1],k[2]);setFit(r.g,k[3],k.slice(4));setVeh(r.g,k[10])}
  if(r.h!=h){r.h=h;setHat(r.g,h)}if(r.pk!=pk){if(r.pet){scene.remove(r.pet.g);r.pet=null}if(pk)r.pet={g:mkPet(pk),x:r.x,z:r.z};r.pk=pk}}
 function rpDel(u){const r=RP.get(u);if(!r)return;scene.remove(r.g);if(r.pet)scene.remove(r.pet.g);RP.delete(u)}
 function rpClear(){[...RP.keys()].forEach(rpDel)}
@@ -339,7 +353,7 @@ const NET={peer:null,host:false,conns:[],hc:null,room:0,uid:Math.random().toStri
 const ROOMS=6;
 function netStat(t){NET.st=t}
 const lvOf=()=>Math.floor(Math.sqrt((S.earn||0)/40))+1;
-const myK=()=>[S.skin,S.hair,S.hcol,S.bd,...fitOf()];
+const myK=()=>[S.skin,S.hair,S.hcol,S.bd,...fitOf(),S.veh||''];
 function myHi(){return{t:'hi',u:NET.uid,n:S.name||'ゲスト',c:S.color,h:S.hat,p:S.pet,l:lvOf(),k:myK()}}
 function sendHi(){if(NET.host)NET.hi[NET.uid]=myHi();sendNet({t:'hi',n:S.name||'ゲスト',c:S.color,h:S.hat,p:S.pet,l:lvOf(),k:myK()})}
 function relay(d,from){for(const c of NET.conns)if(c!==from&&c.open){try{c.send(d)}catch(e){}}}
@@ -381,7 +395,7 @@ function hostAccept(c){
 const num=v=>Number.isFinite(+v)?+v:0;
 function onMsg(d){if(!d||d.u===NET.uid||typeof d.u!='string')return;
  if(d.t=='hi'){const r=rpGet(d.u);rpLook(r,String(d.n||'ゲスト').slice(0,8),/^#[0-9a-f]{6}$/i.test(d.c)?d.c:'#ff6fa5',HATS.some(h=>h[0]==d.h)?d.h:'',PETS[d.p]?d.p:'',num(d.l)||1,okK(d.k))}
- else if(d.t=='s'){const r=rpGet(d.u);r.tx=Math.max(-B,Math.min(B,num(d.x)));r.tz=Math.max(-B,Math.min(B,num(d.z)));r.ty=Math.max(-1,Math.min(15,num(d.y)));r.ry=num(d.r);r.mv=d.m?1:0;r.f=d.f?1:0;r.last=performance.now();
+ else if(d.t=='s'){const r=rpGet(d.u);r.tx=Math.max(-400,Math.min(400,num(d.x)));r.tz=Math.max(-400,Math.min(400,num(d.z)));r.ty=Math.max(-1,Math.min(90,num(d.y)));r.v=d.v|0;r.ry=num(d.r);r.mv=d.m?1:0;r.f=d.f?1:0;r.last=performance.now();
   if(r.first){r.first=0;r.x=r.tx;r.z=r.tz;r.y=r.ty;r.g.visible=true}}
  else if(d.t=='c'){const r=rpGet(d.u),txt=clean(String(d.x||'').slice(0,30));r.say=txt;r.st=5;addLog(r.name,txt,'#fff')}
  else if(d.t=='e'){const r=RP.get(d.u);if(r){r.say=String(d.e||'').slice(0,4);r.st=2}}
@@ -411,13 +425,13 @@ function tapHeart(sx,sy){if(mode!='walk')return;
 // ===== 状態
 let mode='walk',fs=null,bal=null,buff=0,partyT=0,quiz=null,G=null,party=null;
 function near(){
- if(mode=='drive')return{l:'🚗降りる',f:exitCar};
+ if(mode=='drive')return{l:onBoat?'🚤降りる':'🚗降りる',f:exitCar};
  if(mode!='walk')return null;
  if(inR(P.x,P.z,pond,2.2)&&P.y<.5)return{l:'🎣釣る',f:()=>startFish('pond')};
- if(P.z>51&&P.y<.5)return{l:'🎣釣る(海)',f:()=>startFish('sea')};
+ if(P.z>51&&P.y<.5&&!INT.some(i=>Math.hypot(P.x-i.x,P.z-i.z)<i.r))return{l:'🎣釣る(海)',f:()=>startFish('sea')};
  for(const b of bugs)if(!b.t&&Math.hypot(P.x-b.x,P.z-b.z)<2.6&&Math.abs(P.y-1)<2)return{l:'🦋捕まえる',f:()=>catchBug(b)};
- for(const i of INT)if(Math.hypot(P.x-i.x,P.z-i.z)<i.r)return i;return null}
-function jump(){if(panelOpen||mode=='balloon'||mode=='drive')return;if(mode=='fish'){act();return}if(P.y<=floorAt(P.x,P.z,P.y)+.06){P.vy=P.board?9.5:8;sfx.jump()}}
+ let bi=null,bd=1e9;for(const i of INT){const d=Math.hypot(P.x-i.x,P.z-i.z);if(d<i.r&&d<bd){bd=d;bi=i}}return bi}
+function jump(){if(panelOpen||mode=='balloon'||mode=='drive'||mode=='train')return;if(mode=='fish'){act();return}if(P.y<=floorAt(P.x,P.z,P.y)+.06){P.vy=P.board?9.5:(S.veh=='hover'?10.5:8);sfx.jump()}}
 function act(){
  if(mode=='fish'){
   if(fs.ph=='wait'){mode='walk';toast('はやすぎた!💦');sfx.ng()}
@@ -437,9 +451,9 @@ $('jmp').addEventListener('pointerdown',e=>{e.preventDefault();jump()});
 $('emo').addEventListener('pointerdown',e=>{e.preventDefault();if(mode=='drive'){snd(220,.3,'square',.08);return}const em=['👋','♪','😆','❤️'][Math.random()*4|0];P.say=em;P.sayT=2;sendNet({t:'e',e:em})});
 function rideBalloon(){mode='balloon';bal={t:0};toast('🎈 カイア島を一周するよ!',2500)}
 function homeParty(){if(partyT>0){toast('いまパーティー中だよ!');return}partyT=25;S.coins+=30;sv();toast('🏠 ホームパーティー開始!\nみんなが 集まってきたよ +30スター',2800)}
-function toggleBoard(){P.board=!P.board;P.g.userData.deck.visible=P.board;toast(P.board?'🛹 ボードに のった!(ジャンプでトリック)':'🛹 降りた')}
+function toggleBoard(){P.board=!P.board;if(P.board&&S.veh){S.veh='';setVeh(P.g,'');sv();sendHi()}P.g.userData.deck.visible=P.board;toast(P.board?'🛹 ボードに のった!(ジャンプでトリック)':'🛹 降りた')}
 function enterCar(){mode='drive';car.v=0;P.g.visible=false;toast('🚗 スティックで 運転!\nボタンで降りる')}
-function exitCar(){mode='walk';P.g.visible=true;P.x=car.x+Math.cos(car.h)*2.8;P.z=car.z-Math.sin(car.h)*2.8;P.y=0;P.vy=0;car.v=0}
+function exitCar(){if(onBoat){leaveBoat();return}mode='walk';P.g.visible=true;P.x=car.x+Math.cos(car.h)*2.8;P.z=car.z-Math.sin(car.h)*2.8;P.y=0;P.vy=0;car.v=0}
 function floorAt(x,z,y){let f=0;for(const b of boxes)if(inR(x,z,b,.3)&&y>=b.h-.45&&b.h>f)f=b.h;return f}
 // ===== ゲーム
 const GAMES={};const NEXTN=[18,8,3];
@@ -646,8 +660,10 @@ function skyUpdate(dt){tod+=dt*.03;const s=Math.sin(tod);dayK=Math.min(1,Math.ma
  sun.position.set(P.x+Math.cos(tod)*25,Math.max(10,Math.abs(s)*35),P.z+12);sun.target.position.set(P.x,0,P.z)}
 // ===== ミニマップ
 const mg=$('mm').getContext('2d');
-function drawMM(){const s=192,k=s/116,X=x=>(x+58)*k,Z=z=>(z+58)*k;mg.clearRect(0,0,s,s);mg.fillStyle='#9bd77a';mg.fillRect(0,0,s,s);
- mg.fillStyle='#f2e2a8';mg.fillRect(0,Z(44),s,s);mg.fillStyle='#e8d6a0';mg.fillRect(0,Z(-1.5),s,3*k);mg.fillRect(X(-1.5),0,3*k,s);
+function drawMM(){const s=192,k=s/116,X=x=>(x-P.x+58)*k,Z=z=>(z-P.z+58)*k;mg.clearRect(0,0,s,s);mg.fillStyle='#2a8fdc';mg.fillRect(0,0,s,s);
+ mg.fillStyle='#9bd77a';LAND.forEach(r=>mg.fillRect(X(r.x),Z(r.z),r.w*k,r.d*k));
+ mg.fillStyle='#f2e2a8';mg.fillRect(X(-53),Z(44),106*k,9*k);mg.fillStyle='#e8d6a0';mg.fillRect(X(-50),Z(-1.5),100*k,3*k);mg.fillRect(X(-1.5),Z(-39),3*k,86*k);
+ if(window.kRoads)kRoads.forEach(([c,x,z,w,d])=>{mg.fillStyle=c;mg.fillRect(X(x),Z(z),w*k,d*k)});
  mg.fillStyle='#c9a98a';rects.forEach(r=>mg.fillRect(X(r.x),Z(r.z),r.w*k,r.d*k));mg.fillStyle='#3aa0e8';mg.fillRect(X(pond.x),Z(pond.z),pond.w*k,pond.d*k);
  mg.fillStyle='#ffd1e8';mg.fillRect(X(arena.x),Z(arena.z),arena.w*k,arena.d*k);
  const dot=(x,z,c,r)=>{mg.fillStyle=c;mg.beginPath();mg.arc(X(x),Z(z),r,0,7);mg.fill()};
@@ -655,12 +671,14 @@ function drawMM(){const s=192,k=s/116,X=x=>(x+58)*k,Z=z=>(z+58)*k;mg.clearRect(0
  mg.strokeStyle='#fff';mg.lineWidth=2;dot(P.x,P.z,'#f33',6);mg.beginPath();mg.arc(X(P.x),Z(P.z),6,0,7);mg.stroke()}
 // ===== 更新
 let lastHud='',mmT=0,lastCoins=S.coins,lastLv=0;
+const HWY=[{a:50,b:120},{a:-120,b:-50}];const hwyOn=()=>!onBoat&&Math.abs(car.z)<5.2&&HWY.some(r=>car.x>r.a&&car.x<r.b);
 function driveUpd(dt,mvOn,ax,ay,mx,mz){const mag=Math.min(1,Math.hypot(ax,ay));
- if(mvOn){let d=Math.atan2(mx,mz)-car.h;d=Math.atan2(Math.sin(d),Math.cos(d));car.h+=Math.max(-2.6*dt,Math.min(2.6*dt,d));car.v+=(14*mag-car.v)*Math.min(1,dt*1.5)}
+ if(mvOn){let d=Math.atan2(mx,mz)-car.h;d=Math.atan2(Math.sin(d),Math.cos(d));car.h+=Math.max(-2.6*dt,Math.min(2.6*dt,d));car.v+=((onBoat?16:(hwyOn()?34:14))*mag-car.v)*Math.min(1,dt*1.5)}
  else car.v+=(0-car.v)*Math.min(1,dt*2.5);
- car.x+=Math.sin(car.h)*car.v*dt;car.z+=Math.cos(car.h)*car.v*dt;car.x=Math.max(-B,Math.min(B,car.x));car.z=Math.max(-B,Math.min(B,car.z));
- for(const r of rects)block(car,r,1.7);for(const t of trees){const d=Math.hypot(car.x-t.x,car.z-t.z);if(d<2.2){car.x=t.x+(car.x-t.x)/d*2.2;car.z=t.z+(car.z-t.z)/d*2.2;car.v*=.5}}
- car.g.position.set(car.x,0,car.z);car.g.rotation.y=car.h;P.x=car.x;P.z=car.z;P.y=0;P.g.position.set(P.x,0,P.z)}
+ car.x+=Math.sin(car.h)*car.v*dt;car.z+=Math.cos(car.h)*car.v*dt;if(onBoat)boatClamp();else{if(car.px===undefined){car.px=car.x;car.pz=car.z}if(!walk(car.x,car.z)){car.x=car.px;car.z=car.pz;car.v*=.4}else{car.px=car.x;car.pz=car.z};
+ for(const r of rects)block(car,r,1.7);for(const t of trees){const d=Math.hypot(car.x-t.x,car.z-t.z);if(d<2.2){car.x=t.x+(car.x-t.x)/d*2.2;car.z=t.z+(car.z-t.z)/d*2.2;car.v*=.5}}}
+ if(onBoat){boatG.position.set(car.x,-.1+Math.sin(performance.now()/500)*.06,car.z);boatG.rotation.y=car.h;P.x=car.x;P.z=car.z;P.y=.55;P.g.position.set(P.x,.55,P.z);P.g.rotation.y=car.h}
+ else{car.g.position.set(car.x,0,car.z);car.g.rotation.y=car.h;P.x=car.x;P.z=car.z;P.y=0;P.g.position.set(P.x,0,P.z)}}
 function update(dt){
  let ax=0,ay=0;
  if(S.coins>lastCoins)S.earn=(S.earn||0)+S.coins-lastCoins;lastCoins=S.coins;const lv=lvOf();if(lv!=lastLv){if(lastLv&&lv>lastLv){toast('⭐ レベルアップ! Lv'+lv);sfx.ok()}lastLv=lv;sendHi()}wxUpdate(dt);
@@ -670,11 +688,11 @@ function update(dt){
  const mvOn=Math.hypot(ax,ay)>.1,c=Math.cos(yaw),s=Math.sin(yaw),mx=c*ax+s*ay,mz=-s*ax+c*ay;
  if(buff>0)buff-=dt;if(partyT>0)partyT-=dt;
  if(mode=='fish'&&mvOn)mode='walk';
- if((mode=='walk'||mode=='game')&&!panelOpen&&mvOn){const sp=(P.board?10:7)*(buff>0?1.35:1);P.x+=mx*sp*dt;P.z+=mz*sp*dt;turn(P.g,Math.atan2(mx,mz),dt)}
+ if((mode=='walk'||mode=='game')&&!panelOpen&&mvOn){const sp=(P.board?10:(VSP[S.veh]||7))*(buff>0?1.35:1);P.x+=mx*sp*dt;P.z+=mz*sp*dt;turn(P.g,Math.atan2(mx,mz),dt)}
  if(mode=='fish')turn(P.g,fs.face,dt);
  if(mode=='drive')driveUpd(dt,mvOn&&!panelOpen,ax,ay,mx,mz);
- else if(mode!='balloon'){
-  P.x=Math.max(-B,Math.min(B,P.x));P.z=Math.max(-B,Math.min(B,P.z));
+ else if(mode!='balloon'&&mode!='train'){
+  walkFix();
   if(mode=='game'&&G&&G.k!='race'&&G.k!='tower')arenaClamp();
   if(!(mode=='game'&&G&&G.k=='race')){for(const r of rects)block(P,r,.6);for(const t of trees){const d=Math.hypot(P.x-t.x,P.z-t.z);if(d<1.1){P.x=t.x+(P.x-t.x)/d*1.1;P.z=t.z+(P.z-t.z)/d*1.1}}}
   for(const b of boxes)if(P.y<b.h-.45)block(P,b,.35);
@@ -682,14 +700,15 @@ function update(dt){
   if(P.y>fl+.001||P.vy>0){P.vy-=22*dt;P.y+=P.vy*dt}
   if(P.y<=fl&&P.vy<=0){P.y=fl;P.vy=0}
   if(P.y>=10&&Math.hypot(P.x-PG.x,P.z-PG.z)<7&&!(S.m.top)){mis('top');toast('🚩 てっぺん 到達!');sfx.ok()}}
- if(mode=='balloon'){bal.t+=dt;const a=bal.t*.32;let hy=Math.max(.5,Math.min(16,bal.t*4,(22-bal.t)*4));
+ if(mode=='train')trainUpd(dt);
+ if(mode=='balloon'&&bal.jet)jetUpd(dt);else if(mode=='balloon'){bal.t+=dt;const a=bal.t*.32;let hy=Math.max(.5,Math.min(16,bal.t*4,(22-bal.t)*4));
   const f=Math.min(1,bal.t/3),bx=12+(Math.cos(a)*28-28)*f,bz=-14+Math.sin(a)*28*f;
   balloon.position.set(bx,hy-.5,bz);P.x=bx;P.z=bz;P.y=hy;P.g.rotation.y+=dt;if(bal.t>22){balloon.position.set(12,0,-14);P.x=12;P.z=-11;P.y=0;mode='walk'}}
  C.bars.forEach(b=>{b.a+=b.sp*dt;b.m.rotation.y=b.a});
  if(mode=='game'&&G){G.t+=dt;G.mv=mvOn;GAMES[G.k].upd(dt)}
  if(P.sayT>0){P.sayT-=dt;if(P.sayT<=0)P.say=''}
  const grounded=P.y<=floorAt(P.x,P.z,P.y)+.05;
- P.g.userData.deck.visible=P.board&&mode!='drive';P.g.userData.deck.rotation.x=(P.board&&!grounded)?P.g.userData.deck.rotation.x+dt*10:0;
+ P.g.userData.vhg.visible=!P.board&&mode!='drive';P.g.userData.deck.visible=P.board&&mode!='drive';P.g.userData.deck.rotation.x=(P.board&&!grounded)?P.g.userData.deck.rotation.x+dt*10:0;
  if(mode!='drive')P.g.position.set(P.x,P.y,P.z);anim(P.g,mvOn&&grounded&&mode!='drive'?1:0,dt,mode=='fish');
  P.g.userData.tag.userData.set((S.name||'あなた')+' Lv'+lvOf(),mode=='fish'&&fs.ph=='bite'?'❗':P.say);
  if(P.pet)petFollow(P,P.pet,dt,P.g.rotation.y);
@@ -698,11 +717,11 @@ function update(dt){
  if(mode=='fish'){const by=fs.by+(fs.ph=='bite'?Math.sin(performance.now()/40)*.12:Math.sin(performance.now()/400)*.04);bob.position.set(fs.bx,by,fs.bz);
   const a=lineG.attributes.position.array;a[0]=P.x;a[1]=P.y+1.5;a[2]=P.z;a[3]=fs.bx;a[4]=by;a[5]=fs.bz;lineG.attributes.position.needsUpdate=true}
  // 他プレイヤー(オンライン)
- for(const [u,r] of RP){const k=Math.min(1,dt*10);r.x+=(r.tx-r.x)*k;r.z+=(r.tz-r.z)*k;r.y+=(r.ty-r.y)*k;r.g.position.set(r.x,r.y,r.z);turn(r.g,r.ry,dt);anim(r.g,r.mv,dt,r.f);
+ for(const [u,r] of RP){const k=Math.min(1,dt*10);r.x+=(r.tx-r.x)*k;r.z+=(r.tz-r.z)*k;r.y+=(r.ty-r.y)*k;r.g.position.set(r.x,r.y,r.z);rideVis(r);turn(r.g,r.ry,dt);anim(r.g,r.mv,dt,r.f);
   if(r.st>0){r.st-=dt;if(r.st<=0)r.say=''}r.g.userData.tag.userData.set(r.label||r.name,r.say);if(r.pet)petFollow(r,r.pet,dt,r.ry);
   if(performance.now()-r.last>12000)rpDel(u)}
  NET.snd=(NET.snd||0)-dt;
- if(NET.on&&NET.snd<=0){NET.snd=(mvOn||P.y>0||(mode=='drive'&&car.v>.5))?.11:1;sendNet({t:'s',x:+P.x.toFixed(2),z:+P.z.toFixed(2),y:+Math.min(P.y,15).toFixed(2),r:+P.g.rotation.y.toFixed(2),m:(mvOn||(mode=='drive'&&car.v>.5))?1:0,f:mode=='fish'?1:0})}
+ if(NET.on&&NET.snd<=0){NET.snd=(mvOn||P.y>0||(mode=='drive'&&car.v>.5))?.11:1;sendNet({t:'s',x:+P.x.toFixed(2),z:+P.z.toFixed(2),y:+Math.min(P.y,90).toFixed(2),v:(onBoat&&mode=='drive'?1:(mode=='balloon'&&bal&&bal.jet?2:0)),r:+P.g.rotation.y.toFixed(2),m:(mvOn||(mode=='drive'&&car.v>.5))?1:0,f:mode=='fish'?1:0})}
  // bots(一人のとき)
  const showBots=RP.size==0&&mode!='game';bots.forEach(b=>{if(b.g.visible!=showBots)b.g.visible=showBots});
  if(showBots)for(const b of bots){b.w-=dt;
@@ -725,7 +744,7 @@ function update(dt){
  if(mode=='fish')lab=fs.ph=='bite'?'今!!':'まって…';else if(mode=='game')lab=G&&G.k=='snow'?'雪玉!':G&&G.k=='tower'?'やめる':'ファイト!';else if(mode=='balloon')lab='🎈';else if(n)lab=n.l;
  if($('act').textContent!=lab)$('act').textContent=lab;
  let hud='⭐ '+S.coins+'　'+(dayK>.5?'☀️':'🌙')+(buff>0?'🌭':'')+(rainOn?'🌧':'')+'　'+(NET.on?'👥'+(RP.size+1)+'/15':'📴');
- if(G)hud+=GAMES[G.k].hud();else if(mode=='drive')hud+='　🚗 '+Math.round(Math.abs(car.v)*3.6)+'km/h';
+ if(G)hud+=GAMES[G.k].hud();else if(mode=='drive')hud+='　'+(onBoat?'🚤 ':'🚗 ')+Math.round(Math.abs(car.v)*3.6)+'km/h';
  if(hud!=lastHud){$('hud').textContent=hud;lastHud=hud}
  if(++mmT%6==0)drawMM()}
 let last=performance.now();
@@ -744,7 +763,7 @@ const ph=document.createElement('button');ph.className='b tb';ph.id='ph';ph.text
 const fd=document.createElement('div');fd.id='fd';document.body.appendChild(fd);
 ph.addEventListener('pointerdown',e=>{e.preventDefault();if(!panelOpen)openPhone()});
 let inv=null,fol=null;
-const tp=(x,z)=>{P.x=Math.max(-B,Math.min(B,x));P.z=Math.max(-B,Math.min(B,z));P.y=0;P.vy=0};
+const tp=(x,z)=>{P.x=x;P.z=z;P.px=x;P.pz=z;P.y=0;P.vy=0};
 const back='<button class="x" data-a="phone">スマホへ 戻る</button>';
 function openPhone(){panel('<h3>📱 スマホ　⭐'+S.coins+'　👑'+(S.crown||0)+'</h3><div class="ic"><button data-a="phq">📋 ミッション</button><button data-a="phg">🎮 ゲーム</button><button data-a="phd">👗 着替え</button><button data-a="php">🏠 ホームパーティー</button><button data-a="phf">👥 フレンド</button><button data-a="phm">🗺 地図</button><button data-a="pht">🚃 電車</button><button data-a="phk">📖 図鑑</button><button data-a="phc">📷 カメラ</button><button data-a="phe">🐾 ペット</button><button data-a="phpp">🛂 パスポート</button><button data-a="phz">❄️ 季節</button><button data-a="pha">🏙 エリア</button><button data-a="phs">⚙️ 操作</button></div>'+(inv?'<button class="x g" data-a="phG">📣 '+esc(inv.n)+'の 召集に いく</button>':'')+'<button class="x" data-a="close">閉じる</button>');ph.textContent='📱'}
 A.phone=openPhone;
@@ -788,7 +807,7 @@ applyBtn();window.kRide=ride;window.kTW=TW;window.kST=ST;
 // ===== マップ作り込み: 花・茂み・岩・街灯・ベンチ・桜・灯台・風車・ビーチ・遠くの島・雲 / スマホの地図
 (function(){
 let s=7;const r=()=>(s=s*16807%2147483647)/2147483647;
-const ok=(x,z,p=2)=>!rects.some(q=>inR(x,z,q,p))&&!inR(x,z,arena,p)&&!inR(x,z,stage,p)&&Math.hypot(x,z)>13.5&&Math.abs(z)>2.6&&Math.abs(x)>2.6&&!(z<-42&&z>-51)&&Math.hypot(x-PG.x,z-PG.z)>9&&!inR(x,z,{x:-47,z:29,w:14,d:14},p)&&Math.abs(x)<52&&z<44&&z>-52&&!(Math.abs(x-10)<7&&Math.abs(z-26)<8)&&!inR(x,z,{x:38,z:-8,w:14,d:14},p)&&!inR(x,z,{x:24,z:29,w:14,d:8},1)&&Math.hypot(x-12,z+14)>5;
+const ok=(x,z,p=2)=>!rects.some(q=>inR(x,z,q,p))&&!LOTS.some(l=>inR(x,z,l,p))&&!inR(x,z,arena,p)&&!inR(x,z,stage,p)&&Math.hypot(x,z)>13.5&&Math.abs(z)>2.6&&Math.abs(x)>2.6&&!(z<-42&&z>-51)&&Math.hypot(x-PG.x,z-PG.z)>9&&!inR(x,z,{x:-47,z:29,w:14,d:14},p)&&Math.abs(x)<52&&z<44&&z>-52&&!(Math.abs(x-10)<7&&Math.abs(z-26)<8)&&!inR(x,z,{x:38,z:-8,w:14,d:14},p)&&!inR(x,z,{x:24,z:29,w:14,d:8},1)&&Math.hypot(x-12,z+14)>5;
 function inst(geo,col,n,fn){const m=new THREE.InstancedMesh(geo,M(0xffffff),n),d=new THREE.Object3D();let i=0,t=0;
  while(i<n&&t++<n*40){const p=fn();if(!p)continue;d.position.set(p[0],p[1],p[2]);d.rotation.set(0,r()*6.28,0);d.scale.setScalar(p[3]||1);d.updateMatrix();m.setMatrixAt(i,d.matrix);m.setColorAt(i,new THREE.Color(col[r()*col.length|0]));i++}
  m.count=i;m.receiveShadow=true;scene.add(m)}
@@ -806,11 +825,11 @@ for(let k=0;k<8;k++){const a=(k+.5)*Math.PI/4,x=Math.cos(a)*13.8,z=Math.sin(a)*1
 const lh=new THREE.Group();for(let i=0;i<3;i++)lh.add(mk(new THREE.CylinderGeometry(1.5-i*.2,1.7-i*.2,3.6,10),M(i%2?0xffffff:0xe0605a),0,1.8+i*3.6,0));
 lh.add(mk(new THREE.CylinderGeometry(1,1,1.2,10),M(0xfff0b0,0xffdd66),0,11.4,0,false),mk(new THREE.ConeGeometry(1.4,1.2,10),M(0x333333),0,12.6,0));lh.position.set(-30,0,47);scene.add(lh);rects.push({x:-31.7,z:45.3,w:3.4,d:3.4});sign('灯台',-30,15,47,5);
 [-14,-6,4,12,20].forEach((x,i)=>scene.add(mk(new THREE.CylinderGeometry(.06,.06,2.4,6),M(0xeeeeee),x,1.2,47,false),mk(new THREE.ConeGeometry(1.6,.7,10),M([0xff6fa5,0x59b8ff,0xffd23f,0x7be07b,0xff8a3d][i]),x,2.6,47)));
-sign('ビーチ',4,5,47,5);
+sign('ビーチ',-9,5,51,5);
 const wmG=new THREE.Group();wmG.add(mk(new THREE.CylinderGeometry(1.4,2.2,6,8),M(0xf5e6c8),0,3,0),mk(new THREE.ConeGeometry(2.1,2.2,8),M(0xc0392b),0,7,0));
 const bl=new THREE.Group();bl.position.set(0,5.6,2);for(let i=0;i<4;i++){const h=new THREE.Group();h.add(mk(new THREE.BoxGeometry(.6,4.2,.12),M(0xffffff),0,2.4,0,false));h.rotation.z=i*Math.PI/2;bl.add(h)}
 wmG.add(bl);wmG.position.set(-44,0,16);scene.add(wmG);rects.push({x:-45.5,z:14.5,w:3,d:3});sign('風車',-44,10,16,5);
-[[-95,-30,10],[100,10,14],[70,-90,12],[-80,85,9],[20,120,11]].forEach(([x,z,k])=>{const g=new THREE.Group();g.add(mk(new THREE.CylinderGeometry(k,k*1.15,2,12),M(0xf2e2a8),0,.2,0,false),mk(new THREE.ConeGeometry(k*.8,k*.9,10),M(0x4fb957),0,k*.55+1,0,false));g.position.set(x,0,z);scene.add(g)});
+[[-95,-30,10],[100,-52,14],[70,-90,12],[-80,85,9],[20,120,11]].forEach(([x,z,k])=>{const g=new THREE.Group();g.add(mk(new THREE.CylinderGeometry(k,k*1.15,2,12),M(0xf2e2a8),0,.2,0,false),mk(new THREE.ConeGeometry(k*.8,k*.9,10),M(0x4fb957),0,k*.55+1,0,false));g.position.set(x,0,z);scene.add(g)});
 const cl=[];for(let i=0;i<14;i++){const g=new THREE.Group(),m=new THREE.MeshLambertMaterial({color:0xffffff,transparent:true,opacity:.85});
  for(let j=0;j<4;j++){const b=new THREE.Mesh(new THREE.SphereGeometry(3+r()*2,8,6),m);b.position.set(j*3.5-5,r()*1.5,r()*3);b.scale.y=.6;g.add(b)}
  g.position.set((r()-.5)*220,34+r()*12,(r()-.5)*220);scene.add(g);cl.push(g)}
@@ -847,7 +866,7 @@ const f0=finish;finish=function(ok){const had=G&&!G.done,o=S.crown||0;f0.apply(t
 // ピザ配達(はじめのお金かせぎ)
 MIS.push(['pizza',1,'ピザを配達する']);
 let dv=null;const dm=mk(new THREE.CylinderGeometry(.7,.7,14,10),new THREE.MeshLambertMaterial({color:0xffe14a,emissive:0xffaa00,transparent:true,opacity:.5}),0,7,0,false);dm.visible=false;scene.add(dm);
-npc('ピザ屋',-11,10,'🎩','#e0605a','🍕ピザ配達',()=>{if(dv){toast('🍕 配達中!\n'+dv.n+'へ 届けよう');return}
+npc('ピザ屋',-17,13.5,'🎩','#e0605a','🍕ピザ配達',()=>{if(dv){toast('🍕 配達中!\n'+dv.n+'へ 届けよう');return}
  const t=kTW[Math.random()*kTW.length|0];dv={n:t[0],x:t[1],z:t[2]};dm.position.set(dv.x,7,dv.z);dm.visible=true;toast('🍕 '+t[0]+'へ ピザを届けよう!\n光の柱が目印・📱地図でも確認',3200)});
 setInterval(()=>{if(dv&&mode=='walk'&&Math.hypot(P.x-dv.x,P.z-dv.z)<4){S.coins+=60;mis('pizza');sv();toast('🍕 配達完了! +60スター');sfx.coin();dv=null;dm.visible=false}},300);
 })();
@@ -896,7 +915,7 @@ A.phz=()=>{winter(!S.winter);toast(S.winter?'❄️ 冬の島になった!':'�
 const fws=[];function fire(){if(S.coins<20){toast('スターが足りない');sfx.ng();return}S.coins-=20;sv();const n=140,pos=new Float32Array(n*3),vel=[],col=[0xff6fa5,0xffd23f,0x59b8ff,0x7be07b,0xffffff][Math.random()*5|0],cx=P.x+(Math.random()-.5)*10,cz=P.z-8-Math.random()*6;
  for(let i=0;i<n;i++){pos[i*3]=cx;pos[i*3+1]=16;pos[i*3+2]=cz;const a=Math.random()*6.28,b=Math.acos(2*Math.random()-1),v=5+Math.random()*3;vel.push([Math.sin(b)*Math.cos(a)*v,Math.cos(b)*v,Math.sin(b)*Math.sin(a)*v])}
  const pt=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(pos,3)),new THREE.PointsMaterial({color:col,size:.55,transparent:true,depthWrite:false}));pt.frustumCulled=false;scene.add(pt);fws.push({pt,pos,vel,t:0});snd(220,.5,'sawtooth',.08,60);toast('🎆 たーまやー!',1200)}
-npc('花火屋',8,45.6,'🎩','#e0605a','🎆花火(20⭐)',fire);
+npc('花火屋',14.5,50.5,'🎩','#e0605a','🎆花火(20⭐)',fire);
 let lt=performance.now();(function lp(t){const dt=Math.min(.05,(t-lt)/1000);lt=t;
  if(sn.visible){sn.position.set(P.x,0,P.z);for(let i=0;i<300;i++){sp[i*3+1]-=dt*3;if(sp[i*3+1]<0)sp[i*3+1]=20}sn.geometry.attributes.position.needsUpdate=true}
  for(let k=fws.length-1;k>=0;k--){const f=fws[k];f.t+=dt;for(let i=0;i<f.vel.length;i++){f.vel[i][1]-=4*dt;f.pos[i*3]+=f.vel[i][0]*dt;f.pos[i*3+1]+=f.vel[i][1]*dt;f.pos[i*3+2]+=f.vel[i][2]*dt}f.pt.geometry.attributes.position.needsUpdate=true;f.pt.material.opacity=Math.max(0,1-f.t/2.6);if(f.t>2.6){scene.remove(f.pt);fws.splice(k,1)}}
@@ -941,7 +960,7 @@ const fire=new THREE.Group();fire.add(mk(new THREE.CylinderGeometry(.9,1,.35,8),
 fire.position.set(44.5,0,23);scene.add(fire);rects.push({x:43.6,z:22.1,w:1.8,d:1.8});
 for(let i=0;i<4;i++){const a=i*Math.PI/2+.4,l=mk(new THREE.CylinderGeometry(.35,.35,1.6,8),M(0x8a5a3b),44.5+Math.cos(a)*2.8,.4,23+Math.sin(a)*2.8);l.rotation.z=Math.PI/2;l.rotation.y=-a;scene.add(l)}
 scene.add(mk(new THREE.BoxGeometry(3,11,9),M(0x8a8a8a),53.5,5.5,25),mk(new THREE.BoxGeometry(.3,10,3.2),new THREE.MeshLambertMaterial({color:0x9fe0ff,emissive:0x2a6a9a,transparent:true,opacity:.75}),51.9,5.2,25,false),mk(new THREE.CylinderGeometry(3,3,.1,16),M(0x3aa0e8),49.8,.08,25,false));
-rects.push({x:51.5,z:20,w:4,d:10});sign('キャンプ場',45,6,21,6);
+rects.push({x:51.5,z:20,w:4,d:10});sign('キャンプ場',45,6,15,6);
 npc('魔法使い',49.5,21.2,'🎓','#b388ff','✨ペット合成',()=>A.phe());
 let mc=0;INT.push({x:44.5,z:23,r:3.4,l:'🔥マシュマロを焼く',f:()=>{if(performance.now()-mc<15000){toast('もう少し 焼けるのを待ってね…');return}mc=performance.now();S.coins+=15;if(S.pet){const k=S.pet;S.pc=S.pc||{};const p=S.pc[k]=S.pc[k]||{lv:1,xp:0};if(p.lv<5)p.xp=Math.min(p.xp+5,30*p.lv-1)}sv();toast('🍡 おいしく焼けた! +15スター');sfx.coin()}});
 kTW.push(['⛺キャンプ場',45,19]);
@@ -991,7 +1010,7 @@ A.dgd=d=>{const i=+d.i;if(!dg||dg.op[i]||dg.left<=0)return;dg.op[i]=1;dg.left--;
 A.dge=()=>{if(!dg)return;const m=wk()?2:1,t=dg.got.reduce((s,i)=>s+DI[i][2]*m,0),n=dg.got.length;S.coins+=t;S.dgc=S.dgc||{};dg.got.forEach(i=>S.dgc[DI[i][1]]=(S.dgc[DI[i][1]]||0)+1);sv();dg=null;sfx.ok();
  panel('<h3>🏝 おつかれさま!</h3><div style="font-size:15px;margin:8px 0">お宝 '+n+'こ みつけた!<br>⭐ +'+t+(m>1?'(週末2ばい)':'')+'</div>'+(S.dg.n<3?'<button class="x g" data-a="dgs">🪏 もういちど</button>':'')+'<button class="x" data-a="close">とじる</button>')};
 A.dgc=()=>panel('<h3>🗂 みつけた お宝</h3>'+DI.map(x=>`<div class="row"><span>${x[0]} ${x[1]}</span><b>×${(S.dgc||{})[x[1]]||0}</b></div>`).join('')+'<button class="x" data-a="dgo">もどる</button>');
-npc('キャプテン・ジャック',-12,-3,'🎩','#3a5f8f','🏝忘れられた島',()=>A.dgo());
+npc('キャプテン・ジャック',7.5,50.5,'🎩','#3a5f8f','🏝忘れられた島',()=>A.dgo());
 // --- 料理: 釣った魚を料理して2倍のスターに。ときどきごちそう効果(足が速くなる)
 const avail=f=>(S.fish[f[0]]||0)-((S.fc||{})[f[0]]||0);
 A.ptck=()=>{let h='<h3>🍳 料理</h3><div style="font-size:12px;margin-bottom:6px">釣った魚を 料理すると 2ばいの スターに!ときどき ごちそう効果✨</div>',any=0;
@@ -1033,7 +1052,7 @@ A.rodb=()=>{const i=(S.rod||0)+1,r=RD[i];if(!r)return;if(S.coins<r[1]){toast('�
 const sf0=startFish;startFish=function(){sf0.apply(this,arguments);if(fs)fs.t*=[1,.8,.62,.45][S.rod||0]};
 const mis0=mis;mis=function(k){if(k=='fish')S.coins+=[0,2,5,10][S.rod||0];return mis0.apply(this,arguments)};
 // --- フロアピアノ(ふむと 音が鳴る)
-const FPX=-2,FPZ=16,FN=[262,294,330,349,392,440,494,523];
+const FPX=-2,FPZ=19,FN=[262,294,330,349,392,440,494,523];
 FN.forEach((f,i)=>scene.add(mk(new THREE.BoxGeometry(1.3,.08,2.4),M(i%2?0x333333:0xffffff),FPX+i*1.4,.06,FPZ,false)));sign('🎹フロアピアノ',FPX+4.9,2.6,FPZ-1.8,5);
 let lf=-1;setInterval(()=>{if(mode!='walk'||P.y>.6)return;const i=Math.floor((P.x-FPX+.7)/1.4);if(Math.abs(P.z-FPZ)<1.2&&i>=0&&i<8){if(i!=lf){lf=i;snd(FN[i],.3,'triangle',.12)}}else lf=-1},60);
 // --- 隠しミッションで解放される絵文字(👋ボタンに混ざる)
@@ -1061,10 +1080,71 @@ A.bag=d=>{if(d&&d.t)bt=d.t;const T=[['fish','🐟'],['bug','🦋'],['tre','💎'
  else if(bt=='tre'){DI.forEach(x=>h+=row(x[0]+' '+x[1],(S.dgc||{})[x[1]]||0));h+='<button class="x o" data-a="dgo">🏝 忘れられた島へ</button>'}
  else if(bt=='pet'){const e=S.egg;h+=e?`<div class="row"><span>🥚 たまご 💕${e.h}/50</span><button data-a="egg">お世話</button></div>`:'<div class="row"><span>🥚 たまご</span><button data-a="egg">もらう/買う</button></div>';
   (S.pets||[]).forEach(k=>{const p=PETS[k];h+=`<div class="row"><span>${p.e} ${p.n}${S.pet==k?' ✅':''}</span><button data-a="pet" data-k="${k}">つれていく</button></div>`});h+='<button class="x o" data-a="phe">🐾 お世話</button>'}
- else{S.rod=S.rod||0;h+=`<div class="row"><span>🎣 ${RD[S.rod][0]}</span><button data-a="rod">つりざお屋</button></div><div class="row"><span>🛹 ボード${P.board?' ✅':''}</span><button data-a="bdt">${P.board?'おりる':'のる'}</button></div>`}
+ else{S.rod=S.rod||0;h+=`<div class="row"><span>🎣 ${RD[S.rod][0]}</span><button data-a="rod">つりざお屋</button></div><div class="row"><span>🛹 ボード${P.board?' ✅':''}</span><button data-a="bdt">${P.board?'おりる':'のる'}</button></div>${VROWS()}`}
  panel(h+'<button class="x" data-a="close">とじる</button>')};
 A.bdt=()=>{A.close();toggleBoard()};
 })();
+</script>
+<script>
+// ===== 乗り物屋 / みなと(桟橋・ボート・海)
+const VEH=[['bike','🚲','自転車',150,'走るのが はやくなる'],['kick','🛴','キックボード',100,'すいすい 走れる'],['hover','🛸','ホバーボード',400,'いちばん はやい!'],['boat','🚤','ボート',300,'みなとの桟橋で のれる']];
+function vEquip(k){S.veh=S.veh==k?'':k;if(S.veh){P.board=false;P.g.userData.deck.visible=false}setVeh(P.g,S.veh);sv();sendHi()}
+function VROWS(){return (S.vo||[]).filter(k=>VSP[k]).map(k=>{const v=VEH.find(x=>x[0]==k);return `<div class="row"><span>${v[1]} ${v[2]}${S.veh==k?' ✅':''}</span><button data-a="vq" data-k="${k}">${S.veh==k?'おりる':'のる'}</button></div>`}).join('')}
+A.vq=d=>{A.close();vEquip(d.k);toast(S.veh?'のった!':'おりた')};
+function openVShop(){S.vo=S.vo||[];let h='<h3>🚲 乗り物屋　⭐'+S.coins+'</h3><div style="font-size:12px;margin-bottom:6px">のりもので カイア島を すいすい!</div>';
+ VEH.forEach(([k,e,n,p,t])=>{const own=S.vo.includes(k);h+=`<div class="row"><span>${e} ${n}${S.veh==k?' ✅':''}<br><small>${t}</small></span><button data-a="vbuy" data-k="${k}">${own?(k=='boat'?'もってる':(S.veh==k?'おりる':'のる')):p+'⭐'}</button></div>`});
+ panel(h+'<button class="x" data-a="close">とじる</button>')}
+A.vbuy=d=>{const v=VEH.find(x=>x[0]==d.k);if(!v)return;S.vo=S.vo||[];
+ if(!S.vo.includes(v[0])){if(S.coins<v[3]){toast('スターが足りない…('+v[3]+')');sfx.ng();return}S.coins-=v[3];S.vo.push(v[0]);sfx.coin();if(VSP[v[0]]){S.veh='';vEquip(v[0])}else{sv();toast('🚤 ボートを かった!\nみなとの桟橋で のれるよ')}}
+ else if(v[0]=='boat'){toast('🚤 みなとの桟橋で のれるよ!');return}
+ else vEquip(v[0]);
+ sv();openVShop()};
+// --- のりもの広場
+building(15,18,9,7,4.5,0x9fe0ff,0xe0605a,'乗り物屋');
+scene.add(mk(new THREE.BoxGeometry(13,.05,9),M(0xcfd8e8),20.5,.03,29.5,false));
+[['bike',16.5],['kick',20],['hover',23.5]].forEach(([k,x])=>{scene.add(mk(new THREE.CylinderGeometry(1.1,1.2,.3,16),M(0xffffff),x,.15,31.5));const g=mkVeh(k);g.position.set(x,.3,31.5);g.rotation.y=-.5;scene.add(g)});
+npc('ライダー',19.5,28.6,'🎩','#59b8ff','🚲乗り物屋',openVShop);
+sign('🚲のりもの広場',20,9,36.5,6);
+// --- みなと
+const WOOD=0xb98a56,WOOD2=0x8a5a3b;
+scene.add(mk(new THREE.BoxGeometry(3.6,.3,14),M(WOOD),0,.15,54),mk(new THREE.BoxGeometry(9,.3,5),M(WOOD),0,.15,63.5));
+for(let z=47.5;z<61;z+=1.2)scene.add(mk(new THREE.BoxGeometry(3.6,.02,.07),M(WOOD2),0,.31,z,false));
+for(let z=49;z<=61;z+=4)[-1.9,1.9].forEach(x=>{scene.add(mk(new THREE.BoxGeometry(.3,2.2,.3),M(WOOD2),x,.3,z));scene.add(mk(new THREE.SphereGeometry(.22,8,6),M(0xfff0b0,0xffcc55),x,1.6,z,false))});
+[[-4.4,66],[4.4,66]].forEach(([x,z])=>scene.add(mk(new THREE.BoxGeometry(.3,1.6,.3),M(WOOD2),x,.6,z-.3)));
+scene.add(mk(new THREE.BoxGeometry(9,.12,.2),M(WOOD2),0,1.2,65.9),mk(new THREE.BoxGeometry(.2,.12,5),M(WOOD2),-4.4,1.2,63.5),mk(new THREE.BoxGeometry(.2,.12,5),M(WOOD2),4.4,1.2,63.5));
+boxes.push({x:-1.8,z:47,w:3.6,d:14,h:.3},{x:-4.5,z:61,w:9,d:5,h:.3});
+// 桟橋まわりの見えない壁(海へ落ちない)
+
+sign('⚓みなと',0,7.5,49,6);sign('🚤ボート乗り場',6.5,5,60.5,5);
+// ボート
+function mkBoat(){const g=new THREE.Group();g.add(mk(new THREE.BoxGeometry(2.2,.7,4),M(0xffffff),0,.3,0),mk(new THREE.BoxGeometry(2.2,.25,4.02),M(0xe0605a),0,.0,0),mk(new THREE.ConeGeometry(1.1,1.6,4),M(0xffffff),0,.3,2.7),mk(new THREE.BoxGeometry(1.4,.9,1.2),M(0x59b8ff),0,.95,-.9),mk(new THREE.BoxGeometry(.1,2.4,.1),M(0x555555),0,1.4,.6,false),mk(new THREE.BoxGeometry(.05,1.2,.9),M(0xffd23f),0,2.1,.2,false));g.children[2].rotation.x=Math.PI/2;g.children[2].rotation.y=Math.PI/4;return g}
+const boatG=mkBoat();boatG.position.set(6.2,-.1,62.5);scene.add(boatG);
+const BERTH={x:6.2,z:62.5,px:2.6,pz:62.5,py:.3},BERTHS=[BERTH,{x:207,z:106,px:203,pz:99.5,py:0}];
+const ISL0={x:-56,z:-56,w:112,d:112},SEAL=[ISL0],FARISL=[[-95,-30,10],[100,-52,14],[70,-90,12],[-80,85,9],[20,120,11]],PIERR=[{x:-2.4,z:55,w:4.8,d:7},{x:-5.2,z:61,w:10.4,d:5.8}];
+function boatClamp(){car.x=Math.max(-250,Math.min(370,car.x));car.z=Math.max(-130,Math.min(200,car.z));SEAL.forEach(r=>block(car,r,.5));PIERR.forEach(r=>block(car,r,.5));
+ FARISL.forEach(([x,z,k])=>{const d=Math.hypot(car.x-x,car.z-z),rr=k*1.15+2.5;if(d<rr){car.x=x+(car.x-x)/d*rr;car.z=z+(car.z-z)/d*rr;car.v*=.6}})}
+function enterBoat(b){b=b||BERTH;if(mode!='walk')return;if(!(S.vo||[]).includes('boat')){toast('🚤 ボートは 乗り物屋で かえるよ!');return}
+ onBoat=true;mode='drive';car.x=b.x;car.z=b.z;car.h=0;car.v=0;car.g.visible=false;P.g.visible=true;toast('🚤 スティックで 出発!\n海に浮かぶ お宝ブイを あつめよう',2600)}
+function leaveBoat(){const bb=BERTHS.find(b=>Math.hypot(car.x-b.x,car.z-b.z)<=12);if(!bb){toast('🚤 桟橋か港の近くで 降りてね');return}
+ onBoat=false;mode='walk';car.v=0;boatG.position.set(BERTH.x,-.1,BERTH.z);boatG.rotation.y=0;car.x=10;car.z=26;car.h=Math.PI;car.g.visible=true;car.g.position.set(10,0,26);car.g.rotation.y=Math.PI;
+ P.x=bb.px;P.z=bb.pz;P.px=P.x;P.pz=P.z;P.y=bb.py;P.vy=0;P.g.position.set(P.x,P.y,P.z)}
+INT.push({x:2.6,z:62.5,r:3.2,l:'🚤ボートに乗る',f:()=>enterBoat(BERTH)});
+// お宝ブイ
+const TRS=[];for(let i=0;i<10;i++){const a=i*.628+.3,r=75+(i%3)*22;const x=Math.cos(a)*r,z=Math.abs(Math.sin(a))*r+10*(i%2);
+ const g=new THREE.Group();g.add(mk(new THREE.SphereGeometry(.7,10,8),M(0xffd23f,0xaa8800),0,.3,0,false),mk(new THREE.BoxGeometry(.08,1.6,.08),M(0x555555),0,1.4,0,false),mk(new THREE.BoxGeometry(.7,.45,.05),M(0xff4466),.35,2,0,false));g.position.set(x,-.2,z);scene.add(g);TRS.push({g,x,z,t:0})}
+setInterval(()=>{if(!onBoat)return;TRS.forEach(o=>{if(o.t>0)return;if(Math.hypot(car.x-o.x,car.z-o.z)<3.6){o.t=1;o.g.visible=false;S.coins+=15;sv();sfx.coin();toast('💰 お宝ブイを ゲット! +15スター',1600);setTimeout(()=>{o.t=0;o.g.visible=true},60000)}})},150);
+// 海のかざり
+const foam=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.5,depthWrite:false});
+[[0,-56.2,112,1.2],[0,56.2,112,1.2],[-56.2,0,1.2,112],[56.2,0,1.2,112]].forEach(([x,z,w,d])=>{const m=mk(new THREE.BoxGeometry(w,.02,d),foam,x,-.3,z,false);scene.add(m)});
+for(let x=-34;x<=-10;x+=3)scene.add(mk(new THREE.SphereGeometry(.28,8,6),M(0xff6a3d),x,-.2,59,false));sign('🏊およぎエリア',-22,4,59,5);
+scene.add(mk(new THREE.BoxGeometry(.25,2.2,.25),M(0xffffff),-18,1.1,50),mk(new THREE.BoxGeometry(.25,2.2,.25),M(0xffffff),-15,1.1,50),mk(new THREE.BoxGeometry(.25,2.2,.25),M(0xffffff),-18,1.1,53),mk(new THREE.BoxGeometry(.25,2.2,.25),M(0xffffff),-15,1.1,53),mk(new THREE.BoxGeometry(4,.3,4),M(0xff4466),-16.5,3.3,51.5),mk(new THREE.BoxGeometry(2.4,1.6,2.4),M(0xffffff),-16.5,2.2,51.5));rects.push({x:-18.4,z:49.6,w:3.8,d:4.8});sign('ライフガード',-16.5,6,51.5,5);
+scene.add(mk(new THREE.BoxGeometry(.2,2.6,.2),M(0x8a5a3b),22,1.3,52),mk(new THREE.BoxGeometry(.2,2.6,.2),M(0x8a5a3b),28,1.3,52),mk(new THREE.BoxGeometry(6,1,.05),M(0xffffff),25,2.2,52,false));sign('ビーチバレー',25,5,52,5);
+[[-40,70,0xff6fa5],[45,85,0x59b8ff]].forEach(([x,z,c])=>{const g=new THREE.Group();g.add(mk(new THREE.BoxGeometry(2,.7,5),M(0xf5f5f5),0,.2,0),mk(new THREE.BoxGeometry(.1,5,.1),M(0x555555),0,2.8,.3,false),mk(new THREE.BoxGeometry(.05,3.6,2.4),M(c),0,3,-.9,false));g.position.set(x,-.2,z);scene.add(g);TRS.push({g,x,z,t:2,sail:1})});
+(function lp(){const t=performance.now()/1000;sea.position.y=-.4+Math.sin(t*.8)*.05;foam.opacity=.35+Math.sin(t*1.6)*.15;
+ TRS.forEach((o,i)=>{o.g.position.y=-.2+Math.sin(t*1.2+i)*.12;o.g.rotation.z=Math.sin(t+i)*.08});
+ if(!onBoat){boatG.position.y=-.1+Math.sin(t*1.1)*.05;boatG.rotation.z=Math.sin(t*.9)*.04}
+ requestAnimationFrame(lp)})();
+kTW.push(['🚲乗り物屋',19.5,29.5]);
 </script>
 <script>
 // ===== 3エリア: 広場(今の島) / ダウンタウン / ホームタウン。バス停とスマホ🏙から移動
@@ -1072,7 +1152,7 @@ A.bdt=()=>{A.close();toggleBoard()};
 const fdv=$('fd'),NAMES={plaza:'広場',dt:'ダウンタウン',ht:'ホームタウン'},SP={plaza:[9,-5.5],dt:[4,-10],ht:[3,-13]};
 const set=(a,b)=>{a.length=0;a.push(...b)};
 function bs(x,z){scene.add(mk(new THREE.BoxGeometry(3.4,.2,1.6),M(0x59b8ff),x,3,z),mk(new THREE.BoxGeometry(.15,3,.15),M(0x555555),x-1.5,1.5,z-.6),mk(new THREE.BoxGeometry(.15,3,.15),M(0x555555),x+1.5,1.5,z-.6),mk(new THREE.BoxGeometry(2.6,.15,.7),M(0xa0522d),x,.55,z-.4));sign('🚌エリア移動',x,5,z,5);INT.push({x,z:z+1.4,r:2.6,l:'🚌エリア移動',f:()=>A.pha()})}
-bs(9,-8); // 広場のバス停
+bs(14,-8); // 広場のバス停
 const PLz=scene.children.filter(c=>!(c.isLight||c.type=='Points'||c===ground||c===sea||c===sun.target||c===P.g||(P.pet&&c===P.pet.g)||c.userData.keep));
 function area(fn){const n0=scene.children.length,R0=rects.slice(),I0=INT.length;rects.length=0;fn();const o={obj:scene.children.slice(n0),rects:rects.slice(),ints:INT.splice(I0),boxes:[]};rects.length=0;rects.push(...R0);o.obj.forEach(c=>c.visible=false);return o}
 const mkTex=(a,b)=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.fillStyle=a;x.fillRect(0,0,64,64);x.fillStyle=b;x.fillRect(0,0,32,32);x.fillRect(32,32,32,32);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(55,55);t.magFilter=THREE.NearestFilter;return t};
@@ -1099,13 +1179,13 @@ const DT=area(()=>{
  const tr=new THREE.Mesh(new THREE.ShapeGeometry(sh,48),M(0x3c424c));tr.rotation.x=-Math.PI/2;tr.position.set(0,.06,30);tr.receiveShadow=true;scene.add(tr);
  const inf=new THREE.Mesh(new THREE.CircleGeometry(20,32),M(0x7ec850));inf.scale.set(1,.4,1);inf.rotation.x=-Math.PI/2;inf.position.set(0,.07,30);scene.add(inf);
  scene.add(mk(new THREE.BoxGeometry(.6,.05,14),M(0xffffff),27,.09,30,false));sign('🏁サーキット',0,5,30,7);
- INT.push({x:27,z:30,r:4.5,l:'🚗サーキットで走る',f:()=>{car.x=27;car.z=30;car.h=0;car.v=0;car.g.visible=true;car.g.position.set(27,0,30);car.g.rotation.y=0;enterCar()}});
+ INT.push({x:27,z:30,r:4.5,l:'🚗サーキットで走る',f:()=>{car.x=197;car.z=48;car.px=197;car.pz=48;car.h=0;car.v=0;car.g.visible=true;car.g.position.set(197,0,48);car.g.rotation.y=0;enterCar()}});
  bs(8,-10)});
 // ---------- ホームタウン
 const HT=area(()=>{
  const hs=[['ミナ',-44,0xffd1e8,0xff6fa5],['ハル',-28,0xcfe8ff,0x59b8ff],['マイホーム',-12,0xfff0c8,0xe0605a],['Jun',4,0xd8f5d0,0x3fae4a],['ソラ',20,0xe8dcff,0x8a6cff],['Kai',36,0xffe0b0,0xff8a3d]];
  hs.forEach(([n,x,w,r])=>{building(x,-36,12,9,5,w,r,n=='マイホーム'?'マイホーム':n+'の家');const px=x+6;
-  if(n=='マイホーム')INT.push({x:px,z:-26,r:1.7,l:'🚪マイホームに入る',f:()=>kEnter('house',{x:px,z:-23.4})});
+  if(n=='マイホーム')INT.push({x:px,z:-26,r:1.7,l:'🚪マイホームに入る',f:()=>kEnter('house',{x:px-170,z:-2.4})});
   else INT.push({x:px,z:-26,r:1.7,l:'🔔ピンポン',f:()=>{S.vis=S.vis||{};if(S.vis[n]==D0()){toast(n+': また明日ね!');return}S.vis[n]=D0();S.coins+=5;sv();toast(n+': いらっしゃい!\nおみやげ +5スター');sfx.coin()}})});
  scene.add(mk(new THREE.BoxGeometry(100,.03,3),M(0xe8d6a0),0,.04,-21,false),mk(new THREE.BoxGeometry(3,.03,50),M(0xe8d6a0),0,.04,4,false));
  scene.add(mk(new THREE.CylinderGeometry(9,9,.5,28),M(0xb8b0a0),0,.25,12),mk(new THREE.CylinderGeometry(8.2,8.2,.52,28),M(0x5bc0f0),0,.26,12,false),mk(new THREE.CylinderGeometry(.4,.5,2.4,10),M(0xb8b0a0),0,1.2,12),mk(new THREE.SphereGeometry(.7,12,10),M(0x9fe0ff),0,2.6,12));rects.push({x:-9,z:3,w:18,d:18});
@@ -1114,26 +1194,267 @@ const HT=area(()=>{
  INT.push({x:-5,z:-22,r:2.4,l:'📮ポストを見る',f:()=>{if(S.mail==D0()){toast('今日はもう空っぽだよ');return}S.mail=D0();S.coins+=20;sv();toast('📮 手紙が届いてた! +20スター');sfx.coin()}});
  scene.add(mk(new THREE.BoxGeometry(3,2,.2),M(0xffe08a),6,2,-23),mk(new THREE.BoxGeometry(.2,2,.2),M(0x8a5a3b),6,1,-23.1));sign('パーティー掲示板',6,4.2,-23,5);
  INT.push({x:6,z:-22,r:2.6,l:'🎉ホームパーティー',f:()=>homeParty()});
- let sd=5;const rr=()=>(sd=sd*16807%2147483647)/2147483647;for(let i=0;i<34;i++){let x=(rr()-.5)*98,z=(rr()-.5)*30+34;if(i%3==0){x=(rr()<.5?-1:1)*(40+rr()*10);z=(rr()-.5)*70}const s=.8+rr()*.7;scene.add(mk(new THREE.CylinderGeometry(.3*s,.4*s,2*s,6),M(0x7a4e2d),x,s,z),mk(new THREE.ConeGeometry(1.8*s,3*s,7),M(0x3e9e43),x,3*s,z))}
+ let sd=5;const rr=()=>(sd=sd*16807%2147483647)/2147483647;for(let i=0;i<34;i++){let x=(rr()-.5)*98,z=(rr()-.5)*30+34;if(i%3==0){x=(rr()<.5?-1:1)*(40+rr()*10);z=(rr()-.5)*70}if(rects.some(r=>inR(x,z,r,2.8)))continue;const s=.8+rr()*.7;scene.add(mk(new THREE.CylinderGeometry(.3*s,.4*s,2*s,6),M(0x7a4e2d),x,s,z),mk(new THREE.ConeGeometry(1.8*s,3*s,7),M(0x3e9e43),x,3*s,z))}
  bs(6,-14)});
 const AR={dt:DT,ht:HT},INTR=INT.filter(o=>o.r0!==undefined),BX=boxes.filter(b=>b.h===12&&b.x===38);
 [DT,HT].forEach(o=>{o.ints.push(...INTR);o.boxes.push(...BX)});
-// ---------- 切り替え
-let AREAK='plaza',vis=new Map(),PLS=null,ptex=null;
-function swap(a){const f=AREAK;
- if(f=='plaza'){PLS={rects:rects.slice(),ints:INT.slice(),boxes:boxes.slice(),coins:coins.slice(),bugs:bugs.slice()};vis=new Map(PLz.map(c=>[c,c.visible]));PLz.forEach(c=>c.visible=false);ptex=ground.material.map;coins.length=0;bugs.length=0}
- else AR[f].obj.forEach(c=>c.visible=false);
- AREAK=a;
- if(a=='plaza'){PLz.forEach(c=>c.visible=vis.get(c));set(rects,PLS.rects);set(INT,PLS.ints);set(boxes,PLS.boxes);set(coins,PLS.coins);set(bugs,PLS.bugs);ground.material.map=ptex;car.x=10;car.z=26;car.h=Math.PI;car.v=0;car.g.position.set(10,0,26);car.g.rotation.y=Math.PI}
- else{const o=AR[a];o.obj.forEach(c=>c.visible=true);set(rects,o.rects);set(INT,o.ints);set(boxes,o.boxes);ground.material.map=TX[a];car.g.visible=false}
- ground.material.needsUpdate=true}
-function goArea(a){if(mode!='walk'||a==AREAK)return;A.close();fdv.style.opacity=1;snd(330,.2,'sine',.05,220);setTimeout(()=>{swap(a);P.x=SP[a][0];P.z=SP[a][1];P.y=0;P.vy=0;fdv.style.opacity=0;toast('📍 '+NAMES[a]+'に ついた!',1600)},500)}
-A.pha=()=>panel('<h3>🏙 エリア移動</h3><div style="font-size:12px;margin-bottom:6px">いまいる場所: '+NAMES[AREAK]+'</div>'+['plaza','dt','ht'].map(k=>`<button class="x ${k==AREAK?'':'g'}" data-a="pgo" data-k="${k}">${k=='plaza'?'🌳':k=='dt'?'🏙':'🏡'} ${NAMES[k]}${k==AREAK?'(ここ)':''}</button>`).join('')+'<button class="x" data-a="phone">スマホへ戻る</button>');
+// ---------- 同じ空間に再現: ダウンタウン(東)・ホームタウン(西)を広場の両側に配置
+let AREAK='plaza';
+const OFF={dt:[170,18],ht:[-170,21]};
+['dt','ht'].forEach(a=>{const o=AR[a],[dx,dz]=OFF[a];
+ o.obj.forEach(c=>{c.position.x+=dx;c.position.z+=dz;c.visible=true});
+ o.rects.forEach(r=>{r.x+=dx;r.z+=dz;rects.push(r)});
+ o.ints.forEach(i=>{if(i.r0!==undefined)return;i.x+=dx;i.z+=dz;INT.push(i)});
+ const g=new THREE.Mesh(new THREE.PlaneGeometry(110,110),new THREE.MeshLambertMaterial({map:TX[a]}));g.rotation.x=-Math.PI/2;g.position.set(dx,0,dz);g.receiveShadow=true;scene.add(g);
+ LAND.push({x:dx-53,z:dz-53,w:106,d:106});SEAL.push({x:dx-56,z:dz-56,w:112,d:112})});
+const TOWNS=[['plaza','🌳','広場',[9,-5.5]],['dt','🏙','ダウンタウン',[174,8]],['ht','🏡','ホームタウン',[-167,8]],['air','✈️','空港',[240,2]],['port','⚓','ダウンタウン港',[170,84]]];
+window.kTowns=TOWNS;window.kAR=AR;
+function goArea(a){if(mode!='walk')return;const t=TOWNS.find(x=>x[0]==a);if(!t)return;A.close();fdv.style.opacity=1;snd(330,.2,'sine',.05,220);setTimeout(()=>{tp(t[3][0],t[3][1]);fdv.style.opacity=0;toast('📍 '+t[2]+'に ついた!',1600)},500)}
+A.pha=()=>panel('<h3>🏙 エリア移動</h3><div style="font-size:12px;margin-bottom:6px">カイア島は 電車🚃と 高速道路🛣でも つながってるよ</div>'+TOWNS.map(t=>`<button class="x g" data-a="pgo" data-k="${t[0]}">${t[1]} ${t[2]}</button>`).join('')+'<button class="x" data-a="phone">スマホへ戻る</button>');
 A.pgo=d=>goArea(d.k);
 ['phm','phw','phR','pht'].forEach(k=>{const f=A[k];A[k]=function(){if(AREAK!='plaza'){toast('それは広場のマップだよ。\n🏙でエリア移動してね');return}return f.apply(this,arguments)}});
 {const z=A.phz;A.phz=function(){if(AREAK!='plaza'){toast('季節は広場でかえられるよ');return}z()}}
 const n0=near;near=function(){if(AREAK=='plaza')return n0();if(mode=='drive')return n0();if(mode!='walk')return null;for(const i of INT)if(i.r>0&&Math.hypot(P.x-i.x,P.z-i.z)<i.r)return i;return null};
 setInterval(()=>{RP.forEach(r=>{if(r.first)return;const v=AREAK=='plaza';r.g.visible=v;if(r.pet)r.pet.g.visible=v})},300);
+})();
+</script>
+<script>
+// ===== ワールド: 高速道路 / 鉄道(ダイヤ運行) / 空港 / ダウンタウン港
+(function(){
+const TZ=10.5,add=m=>{scene.add(m);return m},n0=scene.children.length;
+const box=(w,h,d,c,x,y,z,sh,e)=>add(mk(new THREE.BoxGeometry(w,h,d),M(c,e),x,y,z,!!sh));
+const cyl=(a,b,h,c,x,y,z,e,sh)=>add(mk(new THREE.CylinderGeometry(a,b,h,12),M(c,e),x,y,z,!!sh));
+const road=window.kRoads=[];
+const inst=(geo,n,fn)=>{const m=new THREE.InstancedMesh(geo,M(0xffffff),n),d=new THREE.Object3D();for(let i=0;i<n;i++){const p=fn(i);d.position.set(p[0],p[1],p[2]);d.rotation.set(0,p[4]||0,0);d.scale.set(1,1,1);d.updateMatrix();m.setMatrixAt(i,d.matrix);m.setColorAt(i,new THREE.Color(p[3]))}m.frustumCulled=false;scene.add(m);return m};
+const lampW=(x,z)=>{cyl(.08,.1,3.4,0x444444,x,1.7,z);add(mk(new THREE.SphereGeometry(.28,8,6),M(0xfff0b0,0xffcc55),x,3.5,z,false))};
+// --- 橋(高速道路+線路)
+function bridge(x0,x1){const L=x1-x0,cx=(x0+x1)/2;
+ box(L,1.8,21,0x8a8f98,cx,-.87,4.5);box(L,.04,10,0x3d4048,cx,.05,0);box(L,.04,9,0x6b625a,cx,.05,10.5);
+ box(L,.04,.12,0xffd23f,cx,.08,-.15);box(L,.04,.12,0xffd23f,cx,.08,.15);
+ inst(new THREE.BoxGeometry(2.2,.03,.14),Math.floor(L/6)*2,i=>[x0+3+(i>>1)*6,.08,i%2?-2.6:2.6,0xffffff]);
+ box(L,.7,.2,0xf5f5f5,cx,.4,-5.9);box(L,.7,.2,0xf5f5f5,cx,.4,5.5);box(L,.7,.2,0xf5f5f5,cx,.4,15.1);
+ for(let x=x0+6;x<x1;x+=12){lampW(x,-5.9);lampW(x,15.1)}
+ for(let x=x0+14;x<x1;x+=28){[-5.9,15.1].forEach(z=>{box(.6,9,.6,0xe0605a,x,4.5,z,true)});box(.4,.4,21,0xe0605a,x,9,4.5)}
+
+ LAND.push({x:x0-2,z:-5.8,w:L+4,d:20.6});SEAL.push({x:x0,z:-6.5,w:L,d:22});
+ road.push(['#555',x0,-5,L,10],['#8a7a60',x0,9,L,3]);}
+bridge(53,117);bridge(-117,-53);
+road.push(['#4a505a',120,-4,100,8],['#4a505a',166,6,8,66],['#e8d6a0',-220,-1.5,100,3],['#e8d6a0',-171.5,-1.5,3,50],['#2f3238',327,-34,12,106]);
+// 高速の入口ゲート
+function gate(x,label,face){box(.8,7,.8,0x2c5a8c,x,3.5,-6.6,true);box(.8,7,.8,0x2c5a8c,x,3.5,6.6,true);box(1.2,1.4,14.2,0x2c5a8c,x,7.4,0,true);sign(label,x,9.8,0,9);
+ [-2.6,2.6].forEach(z=>box(1,.9,2,0xffd23f,x,.45,z>0?6.2:-6.2));}
+gate(50,'🛣 高速道路 → ダウンタウン',1);gate(-50,'🛣 高速道路 → ホームタウン',-1);gate(120,'🛣 ← 広場方面',1);gate(-120,'🛣 広場方面 →',-1);
+box(10,.04,10,0x3d4048,52,.05,0);box(10,.04,10,0x3d4048,-52,.05,0);
+// 走る車(ダイヤ関係なく常時)
+function mkcar(c){const g=new THREE.Group();g.add(mk(new THREE.BoxGeometry(1.8,.7,3.6),M(c),0,.65,0),mk(new THREE.BoxGeometry(1.5,.6,1.8),M(0xdff3ff),0,1.25,-.1,false));scene.add(g);return g}
+const ACARS=[0xff4466,0x59b8ff,0xffd23f,0x7be07b,0xb388ff,0xff8a3d,0xffffff,0x444444,0xff6fa5,0x33aaff].map((c,i)=>({g:mkcar(c),i,sp:11+i%4*3}));
+// --- 鉄道
+const LINES=[{n:'東線',col:0xff6fa5,A:{x:44,nm:'広場東駅'},B:{x:128,nm:'ダウンタウン西駅'},off:0},{n:'西線',col:0x59b8ff,A:{x:-44,nm:'広場西駅'},B:{x:-128,nm:'ホームタウン東駅'},off:45}];
+const CYC=90,ease=f=>f*f*(3-2*f);
+function lineState(L,ms){const t=(((ms/1000+L.off)%CYC)+CYC)%CYC,xa=L.A.x,xb=L.B.x;
+ if(t<15)return{x:xa,st:'A',rem:15-t,t};if(t<40)return{x:xa+(xb-xa)*ease((t-15)/25),st:'go',to:'B',t};
+ if(t<55)return{x:xb,st:'B',rem:55-t,t};if(t<80)return{x:xb+(xa-xb)*ease((t-55)/25),st:'go',to:'A',t};
+ return{x:xa,st:'A',rem:105-t,t}}
+function eta(L,side,ms){for(let d=0;d<=CYC;d++){const s=lineState(L,ms+d*1000);if(s.st==side&&s.rem>3)return d}return 0}
+function mkTrain(col){const g=new THREE.Group();
+ for(let i=0;i<3;i++){const c=new THREE.Group();c.position.x=(i-1)*7;
+  c.add(mk(new THREE.BoxGeometry(6.4,.4,2.8),M(0x555a66),0,.55,0),mk(new THREE.BoxGeometry(6.4,1.3,.14),M(col),0,1.3,1.4),mk(new THREE.BoxGeometry(6.4,1.3,.14),M(col),0,1.3,-1.4),mk(new THREE.BoxGeometry(6.6,.3,3),M(0xf5f5f5),0,3.4,0),mk(new THREE.BoxGeometry(5.4,.3,.7),M(0x8a5a3b),0,.95,.9,false),mk(new THREE.BoxGeometry(5.4,.3,.7),M(0x8a5a3b),0,.95,-.9,false));
+  [[-3.1,1.3],[3.1,1.3],[-3.1,-1.3],[3.1,-1.3]].forEach(([x,z])=>c.add(mk(new THREE.BoxGeometry(.14,2.1,.14),M(0xdddddd),x,2.3,z,false)));
+  [-2,2].forEach(x=>{[-.8,.8].forEach(z=>{const w=mk(new THREE.CylinderGeometry(.35,.35,.2,8),M(0x222222),x,.3,z*1.5,false);w.rotation.x=Math.PI/2;c.add(w)})});g.add(c)}
+ [-10.7,10.7].forEach(x=>g.add(mk(new THREE.SphereGeometry(.3,8,6),M(0xfff0b0,0xffee88),x,1.2,0,false)));g.userData.col=col;scene.add(g);return g}
+function track(xa,xb){const L=xb-xa,cx=(xa+xb)/2;box(L,.12,3.2,0x777066,cx,.06,TZ);[-.75,.75].forEach(z=>box(L,.14,.12,0xb0b0b8,cx,.2,TZ+z));
+ inst(new THREE.BoxGeometry(.4,.1,2.6),Math.floor(L/1.4),i=>[xa+i*1.4,.14,TZ,0x6b4a2b]);road.push(['#777',xa,TZ-1.6,L,3.2])}
+function station(L,side){const x=L[side].x,nm=L[side].nm;
+ box(20,.3,3,0xd8d0c0,x,.15,7.8);box(20,.02,.25,0xffd23f,x,.31,9.2);boxes.push({x:x-10,z:6.3,w:20,d:3,h:.3});
+ [-8,0,8].forEach(dx=>box(.25,3,.25,0x555555,x+dx,1.8,6.8));box(21,.25,3.8,L.col,x,3.4,7.8);
+ [-5,5].forEach(dx=>box(2.2,.35,.7,0x8a5a3b,x+dx,.7,6.9));
+ sign('🚃'+nm,x,6.2,7.8,6);const tg=mkTag(L.n);tg.position.set(x+7,3.4,6.6);tg.scale.set(5,2.5,1);scene.add(tg);L['tg'+side]=tg;
+ INT.push({x,z:8,r:6,get l(){const s=lineState(L,Date.now());return s.st==side&&s.rem>3?'🚃 '+L.n+'に乗る(あと'+Math.ceil(s.rem)+'秒で発車)':'🚃 ダイヤを見る'},f(){board(L,side)}})}
+LINES.forEach(L=>{track(Math.min(L.A.x,L.B.x)-12,Math.max(L.A.x,L.B.x)+12);station(L,'A');station(L,'B');L.tr=mkTrain(L.col);
+ rects.push({x:Math.min(L.A.x,L.B.x)-12,z:TZ-1.2,w:Math.abs(L.B.x-L.A.x)+24,d:0});});
+let ride=null;
+function board(L,side){const s=lineState(L,Date.now()),dest=side=='A'?'B':'A';
+ if(s.st!=side||s.rem<=3){toast('🚃 '+L.n+': つぎの電車は あと'+eta(L,side,Date.now())+'秒で とうちゃく!',2200);return}
+ if(mode!='walk')return;ride={L,dest};mode='train';sfx.ok();snd(440,.4,'sine',.05,660);toast('🚃 '+L.n+' 発車! '+L[dest].nm+'まで',2200)}
+function trainUpd(dt){if(!ride){mode='walk';return}const s=lineState(ride.L,Date.now());
+ if(s.st==ride.dest){const st=ride.L[ride.dest];P.x=st.x;P.z=7.8;P.px=P.x;P.pz=P.z;P.y=.3;P.vy=0;mode='walk';toast('🚃 '+st.nm+'に とうちゃく!',2000);sfx.coin();ride=null;return}
+ const dir=ride.L[ride.dest].x>ride.L[ride.dest=='A'?'B':'A'].x?1:-1;P.x=s.x;P.z=TZ;P.px=P.x;P.pz=P.z;P.y=.55;P.vy=0;P.g.rotation.y=dir>0?Math.PI/2:-Math.PI/2}
+window.trainUpd=trainUpd;
+const nA=scene.children.length;
+// --- 空港(ダウンタウン東)
+LAND.push({x:223,z:-35,w:122,d:108});SEAL.push({x:221,z:-38,w:128,d:114});
+const ag=add(new THREE.Mesh(new THREE.PlaneGeometry(122,108),new THREE.MeshLambertMaterial({color:0x86c46a})));ag.rotation.x=-Math.PI/2;ag.position.set(284,.005,19);ag.receiveShadow=true;
+box(50,.05,82,0x4a4d55,285,.04,19);box(40,.05,6,0x3a3d44,312,.045,19);box(12,.06,106,0x2f3238,330,.05,19);
+inst(new THREE.BoxGeometry(.4,.02,3),17,i=>[330,.09,-32+i*6,0xffffff]);
+inst(new THREE.BoxGeometry(.3,.02,6),16,i=>[i<8?326.5+i%2*.4:333.5-i%2*.4,.09,i<8?-33:71,0xffffff]);
+[-5.6,5.6].forEach(dx=>inst(new THREE.SphereGeometry(.25,6,5),18,i=>[330+dx,.25,-33+i*6,i%6==0?0xff4466:0xfff0b0]));
+box(40,.04,8,0x4a505a,240,.05,0);road.push(['#555',220,-4,20,8],['#555',224,0,12,8]);
+box(24,9,32,0xe8eef5,244,4.5,22,true);box(.4,6,28,0x7fd0ff,256.1,4.5,22,false,0x2a6a9a);box(30,.6,36,0x2c5a8c,247,9.3,22,true);
+sign('✈ カイア国際空港',244,13,22,12);rects.push({x:232,z:6,w:24,d:32});
+box(34,.04,22,0x2f3238,240,.05,-18);for(let i=0;i<8;i++)box(.2,.02,4,0xffffff,225+i*4,.08,-18);
+cyl(1.8,2.4,22,0xf5f5f5,262,11,-12,0,true);cyl(3.4,2.6,3.4,0x7fd0ff,262,23.6,-12,0x2a6a9a);cyl(0,4.2,1.6,0xe0605a,262,26.1,-12);rects.push({x:259.5,z:-14.5,w:5,d:5});sign('管制塔',262,29,-12,5);
+[[282,-29],[310,-29]].forEach(([x,z])=>{box(24,9,14,0xb0b8c4,x,4.5,z,true);box(24.6,1.2,14.6,0xe0605a,x,9.4,z);rects.push({x:x-12,z:z-7,w:24,d:14})});
+function mkJet(c){const g=new THREE.Group(),B=THREE.BoxGeometry,C=THREE.CylinderGeometry;const fu=mk(new C(1.6,1.6,20,12),M(0xf5f5f5),0,2.4,0);fu.rotation.z=Math.PI/2;g.add(fu);
+ const ns=mk(new THREE.ConeGeometry(1.6,4,12),M(0xf5f5f5),12,2.4,0);ns.rotation.z=-Math.PI/2;g.add(ns);const tl=mk(new THREE.ConeGeometry(1.6,6,12),M(0xf5f5f5),-13,2.7,0);tl.rotation.z=Math.PI/2;g.add(tl);
+ g.add(mk(new B(5,.3,24),M(0xdfe5ee),-.5,2,0),mk(new B(3,5.4,.3),M(c),-11,5,0),mk(new B(2.4,.2,8),M(0xdfe5ee),-11.5,3.2,0),mk(new B(14,.35,3.2),M(0x233a55),2,3,0,false),mk(new B(9,.5,3.3),M(c),-3,2,0,false));
+ [-5,5].forEach(z=>{const e=mk(new C(.8,.8,3.6,10),M(0x999ca4),.5,1.2,z);e.rotation.z=Math.PI/2;g.add(e)});[[-3,2.4],[3,1.6]].forEach(([x,z])=>{});return g}
+[[275,-6,0xe0605a],[292,52,0xffd23f]].forEach(([x,z,c])=>{const j=mkJet(c);j.position.set(x,0,z);j.rotation.y=Math.PI/2;scene.add(j);rects.push({x:x-3,z:z-13,w:6,d:26})});
+const JR=mkJet(0xffd23f);JR.visible=false;scene.add(JR);window.mkJet=mkJet;
+// ---- 運航ダイヤ(2機が交互に 出発→離陸→着陸→到着 を繰り返す。1周期240秒)
+const GATES=[[275,10],[275,40]],FC=240;
+const plen=pts=>{let l=0;for(let i=0;i<pts.length-1;i++)l+=Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1]);return l};
+function path(pts,u){let acc=0;for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(u<=acc+l||i==pts.length-2){const f=Math.min(1,Math.max(0,(u-acc)/l));return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,Math.atan2(-(b[1]-a[1]),b[0]-a[0])]}acc+=l}}
+const FJ=GATES.map((g,i)=>{const j=mkJet([0xff6fa5,0x59b8ff][i]);j.position.set(g[0],0,g[1]);j.rotation.y=Math.PI/2;scene.add(j);
+ const tg=mkTag('✈'+(i+1)+'便');tg.position.set(258,6,44-i*14);tg.scale.set(7,3.5,1);scene.add(tg);return{j,g,tg,off:i*120,out:[[g[0],g[1]],[300,g[1]],[300,19],[330,19],[330,66]],inb:[[330,40],[330,19],[300,19],[300,g[1]],[g[0],g[1]]]}});
+function flightState(f,ms){const t=(((ms/1000+f.off)%FC)+FC)%FC,j=f.j;let st,txt;
+ const put=(x,y,z,ry)=>{j.visible=true;j.position.set(x,y,z);j.rotation.y=ry};
+ if(t<70||t>=215){const ta=t>=215?t-215:t+25;put(f.g[0],0,f.g[1],Math.PI/2);st='gate';txt=t<70?'出発まで あと'+Math.ceil(70-t)+'秒':'到着しました'}
+ else if(t<95){const p=path(f.out,(t-70)/25*plen(f.out));put(p[0],0,p[1],p[2]);st='taxi';txt='滑走路へ移動中'}
+ else if(t<100){put(330,0,66,Math.PI/2);st='hold';txt='離陸まもなく'}
+ else if(t<122){const u=(t-100)/22,z=66-146*u*u,y=z<20?Math.max(0,(20-z)*.4):0;put(330,Math.min(y,60),z,Math.PI/2);st='takeoff';txt='離陸中'}
+ else if(t<150){const z=-80-(t-122)*6,y=Math.min(70,40+(t-122)*1.3);put(330,y,z,Math.PI/2);st='away';txt='飛行中'}
+ else if(t<160){j.visible=false;st='away';txt='飛行中'}
+ else if(t<174){const u=(t-160)/14,z=-260+242*u,y=55*Math.pow(1-u,1.5);put(330,y,z,-Math.PI/2);st='land';txt='まもなく着陸'}
+ else if(t<190){const u=(t-174)/16;put(330,0,-18+58*(1-(1-u)*(1-u)),-Math.PI/2);st='land';txt='着陸 滑走中'}
+ else{const p=path(f.inb,(t-190)/25*plen(f.inb));put(p[0],0,p[1],p[2]);st='taxi';txt='ゲートへ移動中'}
+ return{st,txt}}
+// 遊覧飛行
+const wsx=box(.15,6,.15,0xeeeeee,255,3,-3);box(.1,.1,.1,0xff6a1a,255,6,-3);
+INT.push({x:258,z:22,r:4,l:'✈遊覧飛行(40⭐)',f(){if(mode!='walk')return;if(S.coins<40){toast('スターが足りない…(40)');sfx.ng();return}S.coins-=40;sv();bal={t:0,jet:1};mode='balloon';JR.visible=true;toast('✈ 3つのタウンを 空から さんぽ!',2800);snd(330,.6,'sawtooth',.05,880)}});
+window.jetUpd=function(dt){bal.t+=dt;const a=bal.t*.16,dx=-Math.sin(a)*270,dz=Math.cos(a)*85;P.x=60+Math.cos(a)*270;P.z=19+Math.sin(a)*85;P.y=26+7*Math.sin(a*3)+Math.min(20,bal.t*6);P.g.rotation.y=Math.atan2(dx,dz);
+ JR.position.set(P.x,P.y-2.4,P.z);JR.rotation.y=Math.atan2(-dz,dx);
+ if(a>=Math.PI*2-.02){mode='walk';JR.visible=false;P.x=250;P.z=40;P.px=P.x;P.pz=P.z;P.y=0;P.vy=0;toast('✈ ぶじ とうちゃく!',2000)}};
+// --- ダウンタウン港
+LAND.push({x:118,z:70,w:106,d:33});SEAL.push({x:116,z:68,w:110,d:37});
+const hg=add(new THREE.Mesh(new THREE.PlaneGeometry(106,33),new THREE.MeshLambertMaterial({color:0x9a9fa8})));hg.rotation.x=-Math.PI/2;hg.position.set(171,.01,86.5);hg.receiveShadow=true;
+box(106,.6,.8,0x666b73,171,.3,102.6);road.push(['#9a9fa8',118,70,106,33]);
+[[128,0xc0392b],[150,0x2c8c60],[192,0x2c5a8c],[213,0xe0b030]].forEach(([x,c])=>{box(21,8,9,c,x,4,76,true);box(21.6,.6,9.6,0x444a55,x,8.3,76);rects.push({x:x-10.5,z:71.5,w:21,d:9})});
+const CC=[0xe0605a,0x59b8ff,0xffd23f,0x3fae4a,0xff8a3d,0xb388ff,0xffffff,0x2c5a8c];
+const CXS=[...Array(13).keys()].map(c=>124+c*7.4).filter(x=>Math.abs(x-170)>7.5),CN=CXS.length;
+inst(new THREE.BoxGeometry(6,2.4,2.4),CN*4,i=>[CXS[i%CN],1.3,84.5+(i/CN|0)*4.2,CC[(i*5+(i/CN|0))%8]]);
+inst(new THREE.BoxGeometry(6,2.4,2.4),CN*2,i=>[CXS[i%CN],3.7,84.5+(i/CN|0)*8.4,CC[(i*3)%8]]);
+for(let r=0;r<6;r++)rects.push({x:122,z:83+r*4.2,w:96,d:0});
+[[140],[192],[214]].forEach(([x])=>{[[-6,-4],[6,-4],[-6,3],[6,3]].forEach(([dx,dz])=>box(.9,15,.9,0xe0605a,x+dx,7.5,98.5+dz,true));box(14,1.4,9,0xe0605a,x,15.3,98.5,true);box(1.4,1.4,24,0xff8a3d,x,16.4,108,true);box(3,2.4,3,0xffd23f,x,13.8,92.5);box(.3,6,.3,0x555555,x,12,112)});
+function ship(x,z,len,col){const g=new THREE.Group();g.add(mk(new THREE.BoxGeometry(len,3.4,12),M(0x2c3e50),0,.4,0),mk(new THREE.BoxGeometry(len+.3,.8,12.2),M(col),0,-1.1,0),mk(new THREE.BoxGeometry(len*.08,10,11),M(0xf5f5f5),-len*.38,6.2,0),mk(new THREE.BoxGeometry(len*.08+.2,1.6,11.2),M(0x233a55),-len*.38,8,0,false),mk(new THREE.CylinderGeometry(1.2,1.4,3,10),M(col),-len*.38,12.5,0),mk(new THREE.ConeGeometry(6,len*.14,4),M(0x2c3e50),len*.52,.4,0));g.children[5].rotation.z=-Math.PI/2;g.children[5].rotation.x=Math.PI/4;
+ for(let i=0;i<10;i++)for(let j=0;j<2;j++)g.add(mk(new THREE.BoxGeometry(len*.05,2.4,3.4),M(CC[(i+j*3)%8]),-len*.25+i*len*.058,3.3,-3+j*6));
+ g.position.set(x,-.2,z);scene.add(g);return g}
+ship(172,111,70,0xc0392b);ship(125,112,32,0x59b8ff);ship(215,111,26,0xffd23f);
+const MS=ship(170,140,60,0x3fae4a);
+// 灯台・看板・乗船
+const hl=new THREE.Group();for(let i=0;i<3;i++)hl.add(mk(new THREE.CylinderGeometry(1.5-i*.2,1.7-i*.2,3.6,10),M(i%2?0xffffff:0xe0605a),0,1.8+i*3.6,0));hl.add(mk(new THREE.CylinderGeometry(1,1,1.2,10),M(0xfff0b0,0xffdd66),0,11.4,0,false),mk(new THREE.ConeGeometry(1.4,1.2,10),M(0x333333),0,12.6,0));hl.position.set(222,0,100);scene.add(hl);rects.push({x:220.3,z:98.3,w:3.4,d:3.4});
+sign('⚓ ダウンタウン港',170,14,72,12);sign('コンテナターミナル',156,20,104,8);
+INT.push({x:203,z:100,r:3.4,l:'🚤ボートに乗る(港)',f:()=>enterBoat(BERTHS[1])});
+INT.push({x:200,z:96,r:3,l:'🎣釣る(港)',f:()=>startFish('sea')});
+const nP=scene.children.length;
+// ---- 道路網(一般道)
+const asp=(w_,d_,x,z,c)=>box(w_,.04,d_,c||0x4a505a,x,.06,z);const dash=(x0,x1,z,vert)=>{const n=Math.floor(Math.abs(x1-x0)/4);for(let i=0;i<n;i++)add(mk(new THREE.BoxGeometry(vert?.2:2,.03,vert?2:.2),M(0xffffff),vert?z:x0+2+i*4,.09,vert?x0+2+i*4:z,false))};
+// 広場の大通り(中央の広場をのぞく)
+[[-50,-13],[13,50]].forEach(([a,b])=>{asp(b-a,5,(a+b)/2,0);dash(a,b,0)});
+[[-39,-13],[13,47]].forEach(([a,b])=>{asp(5,b-a,0,(a+b)/2);dash(a,b,0,1)});
+road.push(['#4a505a',-50,-2.5,37,5],['#4a505a',13,-2.5,37,5],['#4a505a',-2.5,-39,5,26],['#4a505a',-2.5,13,5,34]);
+// ホームタウン: 大通り(高速につながる)と南北の道
+asp(100,8,-170,0);dash(-220,-120,0);asp(6,24,-170,12);dash(0,24,-170,1);road.push(['#4a505a',-220,-4,100,8],['#4a505a',-173,4,6,24]);
+
+// ダウンタウン: 港へ続く大通りと港湾道路、空港アクセス
+asp(8,36,170,84);dash(66,102,170,1);asp(100,3.2,170,81.7,0x555a63);road.push(['#4a505a',166,66,8,36],['#555a63',120,80,100,3.2]);
+asp(14,8,229,0);road.push(['#4a505a',222,-4,14,8]);
+sign('✈ 空港 →(一般道)',200,5,-7,7);sign('⚓ 港 ↓(一般道)',170,5,60,7);sign('🛣 高速道路 ←→ 広場・ホームタウン',130,6,-7,10);
+const nR=scene.children.length;
+// ---- ヨーロッパ風 旧市街(ダウンタウン): タウンハウス街区・石畳・大聖堂・市庁舎(時計塔)・噴水広場
+const nE0=scene.children.length;
+let sdE=11;const rE=()=>(sdE=sdE*16807%2147483647)/2147483647,pk=a=>a[Math.floor(rE()*a.length)];
+const PAL=[0xf2d6a2,0xe8c4a0,0xd9e2c4,0xf0b8b0,0xc8d8e8,0xf5e6c8,0xd6c3a5,0xe9d8a6,0xb8c9d9,0xf3c9a5,0xe3d0c5,0xcfe0d0],ROOF=[0xb5532e,0x8b3a2e,0x4a5568,0x5a6270,0x4a9a8a],AWN=[0xc0392b,0x2c8c60,0x2c5a8c,0xe0b030,0xf5f5f5],SHU=[0x2c8c60,0x2c5a8c,0x8a3a2e,0x3b6d5a],FLW=[0xff6fa5,0xe0302a,0xffd23f,0xff8a3d,0xb388ff];
+const LB={body:[],corn:[],roof:[],glass:[],frame:[],door:[],awn:[],shut:[],flow:[],chim:[],lampP:[],lampL:[],tab:[],cha:[],umb:[]};
+function instN(geo,L,sh){if(!L.length)return;const m=new THREE.InstancedMesh(geo,new THREE.MeshLambertMaterial({color:0xffffff}),L.length),o=new THREE.Object3D();
+ L.forEach((q,i)=>{o.position.set(q.x,q.y,q.z);o.rotation.set(q.rx||0,q.ry||0,q.rz||0);o.scale.set(q.w||1,q.h||1,q.d||1);o.updateMatrix();m.setMatrixAt(i,o.matrix);m.setColorAt(i,new THREE.Color(q.c))});
+ m.frustumCulled=false;m.castShadow=!!sh;m.receiveShadow=true;scene.add(m)}
+// 切妻屋根: 尾根が x 方向(alongX) か z 方向
+function gable(x,z,w,d,y0,alongX,c,rise){const a=.6,L=LB.roof;
+ if(alongX){const dd=d/2,len=dd/Math.cos(a)+.3,rh=dd*Math.tan(a);[[1,a],[-1,-a]].forEach(([s,r])=>L.push({x:x+w/2,y:y0+rh/2,z:z+d/2+s*dd/2,w:w+.7,h:.28,d:len,c,rx:r}));return rh}
+ const dd=w/2,len=dd/Math.cos(a)+.3,rh=dd*Math.tan(a);[[1,-a],[-1,a]].forEach(([s,r])=>L.push({x:x+w/2+s*dd/2,y:y0+rh/2,z:z+d/2,w:len,h:.28,d:d+.7,c,rz:r}));return rh}
+// タウンハウス: face = S(+z向き) N(-z向き) E(+x向き) W(-x向き)
+function house(x,z,w,d,fl,face,opt){opt=opt||{};const H=3.8+(fl-1)*3,c=opt.c||pk(PAL),rc=opt.rc||pk(ROOF);
+ LB.body.push({x:x+w/2,y:H/2,z:z+d/2,w,h:H,d,c});LB.corn.push({x:x+w/2,y:H,z:z+d/2,w:w+.5,h:.4,d:d+.5,c:0xf5efe0});LB.corn.push({x:x+w/2,y:.25,z:z+d/2,w:w+.3,h:.5,d:d+.3,c:0xb0a898});
+ const alongX=face=='S'||face=='N',rh=gable(x,z,w,d,H+.2,alongX,rc);
+ if(rE()<.8)LB.chim.push({x:x+w*(.2+rE()*.6),y:H+rh+.4,z:z+d/2+(alongX?(rE()<.5?-1:1)*d*.18:0),w:.8,h:1.8,d:.8,c:0x8b4a3a});
+ const Wf=alongX?w:d,P=(u,v)=>face=='S'?[x+u,z+d+v]:face=='N'?[x+Wf-u,z-v]:face=='E'?[x+w+v,z+Wf-u]:[x-v,z+u],ry=face=='S'?0:face=='N'?Math.PI:face=='E'?Math.PI/2:-Math.PI/2;
+ const nwin=Math.max(2,Math.floor(Wf/2.7)),shut=rE()<.55,fb=rE()<.7,sc=pk(SHU),fc=pk(FLW);
+ for(let f=0;f<fl;f++)for(let i=0;i<nwin;i++){const u=(i+.5)*Wf/nwin;
+  if(f==0){if(i==0){const p=P(u,.08);LB.door.push({x:p[0],y:1.35,z:p[1],w:1.3,h:2.6,d:.16,c:pk([0x6b3a1a,0x2c5a3a,0x7a2a2a,0x2a3a5a]),ry});continue}
+   const p=P(u,.06);LB.frame.push({x:p[0],y:1.9,z:p[1],w:Math.min(2.4,Wf/nwin-.5),h:1.7,d:.14,c:0xf5efe0,ry});const q=P(u,.12);LB.glass.push({x:q[0],y:1.9,z:q[1],w:Math.min(2.4,Wf/nwin-.5)-.3,h:1.4,d:.14,c:0x4a6a8a,ry});
+   if(i==Math.floor(nwin/2)){const a=P(u,.8);LB.awn.push({x:a[0],y:3.25,z:a[1],w:Math.min(3,Wf/nwin),h:.14,d:1.5,c:pk(AWN),ry,rx:0})}continue}
+  const y=3.8+(f-1)*3+1.1,p=P(u,.06);LB.frame.push({x:p[0],y,z:p[1],w:1.25,h:1.9,d:.14,c:0xf5efe0,ry});const q=P(u,.12);LB.glass.push({x:q[0],y,z:q[1],w:.95,h:1.55,d:.14,c:0x4a6a8a,ry});
+  if(shut)[-.95,.95].forEach(s=>{const e=P(u+s,.1);LB.shut.push({x:e[0],y,z:e[1],w:.5,h:1.8,d:.1,c:sc,ry})});
+  if(fb){const e=P(u,.3);LB.flow.push({x:e[0],y:y-1.05,z:e[1],w:1.25,h:.32,d:.4,c:fc,ry})}}
+ rects.push({x,z,w,d});return H}
+// 通れない/建てない場所
+const NG=[[117,-5,110,10],[162,5,16,70],[117,5,26,9],[174,5,9,7],[143,5,5,70],[196,5,5,70],[117,15,110,6]];
+const inE=(px,pz)=>(px-170)*(px-170)/(36.5*36.5)+(pz-48)*(pz-48)/(18.5*18.5)<1;
+const hit=(x,z,w,d)=>NG.some(n=>x<n[0]+n[2]&&n[0]<x+w&&z<n[1]+n[3]&&n[1]<z+d)||rects.some(r=>r.w>0&&r.d>0&&x<r.x+r.w+.5&&r.x<x+w+.5&&z<r.z+r.d+.5&&r.z<z+d+.5)||[[x,z],[x+w,z],[x,z+d],[x+w,z+d],[x+w/2,z+d/2]].some(p=>inE(p[0],p[1]))||x<118||x+w>222;
+function rowX(x0,x1,z,d,face,fmin,fmax){let x=x0;while(x<x1-4.6){const f=fmin+Math.floor(rE()*(fmax-fmin+1));let w=5.6+rE()*3,ok=false;for(const k of [0,1.4,2.8,4,5]){const ww=Math.max(4.6,w-k);if(x+ww<=x1&&!hit(x,z,ww,d)){house(x,z,ww,d,f,face);x+=ww+.15;ok=true;break}}if(!ok)x+=1}}
+function colZ(z0,z1,x,w,face,fmin,fmax){let z=z0;while(z<z1-4.6){const f=fmin+Math.floor(rE()*(fmax-fmin+1));let d=5.6+rE()*3,ok=false;for(const k of [0,1.4,2.8,4,5]){const dd=Math.max(4.6,d-k);if(z+dd<=z1&&!hit(x,z,w,dd)){house(x,z,w,dd,f,face);z+=dd+.15;ok=true;break}}if(!ok)z+=1}}
+// 大聖堂(ゴシック): 幅22 奥行12。ファサードは北(広場の通り)向き
+(function(){const x0=124,z0=19,st=0xd8cfbf,sd=0xb8ae9c,slate=0x4a5568;
+ box(12,15,12,st,x0+11,7.5,z0+6,true);[0,16].forEach(o=>{box(6,26,6,st,x0+3+o,13,z0+3,true);box(6.6,.5,6.6,sd,x0+3+o,19,z0+3);box(2.2,4.5,.3,0x3a3a48,x0+3+o,22.2,z0-.05);box(2.2,4.5,.3,0x3a3a48,x0+3+o,22.2,z0+6.05);
+  const sp=mk(new THREE.ConeGeometry(4.5,10,4),M(slate),x0+3+o,31,z0+3,true);sp.rotation.y=Math.PI/4;add(sp);add(mk(new THREE.SphereGeometry(.35,8,6),M(0xffd23f,0xaa8800),x0+3+o,36.3,z0+3,false))});
+ gable(x0+5,z0+2,12,10,15,false,slate);box(12,.8,1,st,x0+11,15.4,z0+.4);
+ const rw=mk(new THREE.CylinderGeometry(2.4,2.4,.4,20),M(0x6aa8e0,0x2a5a9a),x0+11,11,z0-.05,false);rw.rotation.x=Math.PI/2;add(rw);const rr=mk(new THREE.TorusGeometry(2.4,.28,6,20),M(sd),x0+11,11,z0-.05,false);add(rr);
+ box(3.6,6,.4,0x4a2e1a,x0+11,3,z0-.1);box(4.6,.5,.6,sd,x0+11,6.2,z0-.2);
+ [[x0+5.1,4],[x0+16.9,4],[x0+5.1,9],[x0+16.9,9]].forEach(([bx,bz])=>box(.9,9,.9,sd,bx,4.5,z0+bz));
+ box(.5,3,.5,0xffd23f,x0+11,17.5+3.2,z0+6,false);box(1.8,.5,.5,0xffd23f,x0+11,17.5+4,z0+6,false);
+ rects.push({x:x0,z:z0,w:22,d:12});
+ INT.push({x:x0+11,z:z0-2.2,r:3.2,l:'⛪ 聖堂で お祈り(1日1回 +10⭐)',f(){if(S.cath==day0()){toast('今日は もう お祈りしたよ。\nまた明日ね!');return}S.cath=day0();S.coins+=10;sv();toast('⛪ 鐘が なっている…\n+10スター',2200);snd(523,.8,'sine',.06,392);sfx.coin()}});
+ sign('⛪ 大聖堂',x0+11,14,z0-2,7)})();
+// 市庁舎 + 時計塔(実時間で針が動く)
+const CKH=[];(function(){const x0=194,z0=19,wl=0xf0e0b0;
+ box(22,11,12,wl,x0+11,5.5,z0+6,true);box(22.6,.5,12.6,0xd8c890,x0+11,11,z0+6);const rh=gable(x0,z0,22,12,11.2,true,0x8b3a2e);
+ for(let i=0;i<7;i++)box(.7,4,.7,0xf5efe0,x0+1.5+i*3,2,z0-.4);box(22,.5,1.4,0xd8c890,x0+11,4.2,z0-.5);
+ [[3,1.9],[8,1.9],[14,1.9],[19,1.9]].forEach(([u])=>{box(1.4,2,.14,0x4a6a8a,x0+u,7.2,z0-.05);box(1.4,2,.14,0x4a6a8a,x0+u,7.2,z0+12.05)});
+ box(5.6,17,5.6,0xe8d8a0,x0+11,19,z0+6,true);box(6.4,.6,6.4,0xd8c890,x0+11,27.7,z0+6);const sp=mk(new THREE.ConeGeometry(4.6,8,4),M(0x4a9a8a),x0+11,32,z0+6,true);sp.rotation.y=Math.PI/4;add(sp);add(mk(new THREE.SphereGeometry(.4,8,6),M(0xffd23f,0xaa8800),x0+11,36.3,z0+6,false));
+ [[0,-1],[0,1],[-1,0],[1,0]].forEach(([nx,nz])=>{const cx=x0+11+nx*2.9,cz=z0+6+nz*2.9,g=new THREE.Group();g.position.set(cx,22,cz);g.rotation.y=Math.atan2(nx,nz);
+  const fc=mk(new THREE.CylinderGeometry(2.1,2.1,.3,24),M(0xfffdf0,0x555544),0,0,0,false);fc.rotation.x=Math.PI/2;g.add(fc);const rg=mk(new THREE.TorusGeometry(2.1,.18,6,24),M(0x3a3a48),0,0,.1,false);g.add(rg);
+  for(let k=0;k<12;k++){const a=k*Math.PI/6;g.add(mk(new THREE.BoxGeometry(.12,k%3==0?.5:.28,.06),M(0x333333),Math.sin(a)*1.7,Math.cos(a)*1.7,.2,false))}
+  const hh=new THREE.Group(),mh=new THREE.Group();hh.position.z=.25;mh.position.z=.3;hh.add(mk(new THREE.BoxGeometry(.2,1.0,.06),M(0x222222),0,.5,0,false));mh.add(mk(new THREE.BoxGeometry(.14,1.55,.06),M(0x222222),0,.78,0,false));g.add(hh,mh);scene.add(g);CKH.push([hh,mh])});
+ rects.push({x:x0,z:z0,w:22,d:12});
+ INT.push({x:x0+11,z:z0-2.2,r:3.2,l:'🕰 時計塔(いま何時?)',f(){const n=new Date();toast('🕰 ただいま '+n.getHours()+'時'+String(n.getMinutes()).padStart(2,'0')+'分',2200);snd(659,.5,'sine',.05,523)}});
+ sign('🏛 市庁舎',x0+11,13.5,z0-2,7)})();
+// 噴水広場(石畳)・オベリスク・カフェテラス
+function cob(x0,z0,w,d,tr){const t=CT.clone();t.needsUpdate=true;t.repeat.set(w/4,d/4);const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshLambertMaterial({map:t}));m.rotation.x=-Math.PI/2;m.position.set(x0+w/2,.075,z0+d/2);m.receiveShadow=true;scene.add(m);road.push(['#8e8a82',x0,z0,w,d])}
+const CT=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.fillStyle='#8e8a82';x.fillRect(0,0,128,128);let sd=7;const r=()=>(sd=sd*16807%2147483647)/2147483647;
+ for(let j=0;j<8;j++)for(let i=0;i<8;i++){const ox=(j%2)*8,v=118+r()*48|0;x.fillStyle='rgb('+v+','+(v-6)+','+(v-16)+')';x.fillRect(i*16+ox+1,j*16+1,14,14)}
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.NearestFilter;return t})();
+cob(118,15,106,6);cob(148,21,46,11);cob(118,-23,106,5);cob(143,5,5,10);cob(196,5,5,10);
+(function(){const fx=159,fz=26;cyl(4.2,4.4,.9,0xcfc7b8,fx,.45,fz,0,true);cyl(3.6,3.6,.95,0x5bc0f0,fx,.5,fz,0x1a5a8a);cyl(1.1,1.4,2.2,0xcfc7b8,fx,1.9,fz,0,true);cyl(2.2,1.2,.6,0xcfc7b8,fx,3.1,fz,0,true);cyl(1.8,1.8,.15,0x5bc0f0,fx,3.45,fz,0x1a5a8a);cyl(.35,.5,2.4,0xcfc7b8,fx,4.4,fz);add(mk(new THREE.SphereGeometry(.55,10,8),M(0xffd23f,0xaa8800),fx,5.9,fz,false));rects.push({x:fx-4.4,z:fz-4.4,w:8.8,d:8.8});
+ const ox=183,oz=26;cyl(1.6,1.8,.8,0xb8ae9c,ox,.4,oz,0,true);const ob=mk(new THREE.ConeGeometry(.9,9,4),M(0xd8cfbf),ox,5.2,oz,true);ob.rotation.y=Math.PI/4;add(ob);add(mk(new THREE.SphereGeometry(.3,8,6),M(0xffd23f,0xaa8800),ox,10,oz,false));rects.push({x:ox-1.8,z:oz-1.8,w:3.6,d:3.6});
+ sign('⛲ 噴水広場',fx,8.5,fz,7);
+ [[151,29.6],[154.5,30],[163.5,30.4],[179,30],[187,29.6],[190.5,30.2],[151.5,22.8],[188.5,22.8]].forEach(([tx,tz],i)=>{LB.tab.push({x:tx,y:.8,z:tz,w:1.1,h:.12,d:1.1,c:0x8a5a3b});LB.cha.push({x:tx-.9,y:.5,z:tz,w:.45,h:.9,d:.45,c:0x333333},{x:tx+.9,y:.5,z:tz,w:.45,h:.9,d:.45,c:0x333333});if(i%2==0)LB.umb.push({x:tx,y:2.4,z:tz,w:3.2,h:.5,d:3.2,c:pk(AWN)})})})();
+// 街区(タウンハウス)
+rowX(142,223,5.5,9.5,'S',3,5);                  // 北側(大通りの南)
+rowX(119,223,-34,11,'S',3,5);                   // 旧市街の北の通りに面した列
+colZ(35,69,118.5,12,'E',3,4);colZ(35,69,209.5,12,'W',3,4);   // サーキット(環状道路)を囲む西・東の街区
+rowX(216,223,21,10,'N',3,4);
+// 既存の店(銀行・ピザ屋・マート・映画館・サロン・ホテル)に屋根と煙突をつけて街並みに合わせる
+rects.filter(r=>Math.abs(r.z+18)<.2&&r.d==10&&r.x>118&&r.x<220&&r.w>=10).sort((a,b)=>a.x-b.x).forEach((r,i)=>{const h=[7,5,5,8,5,10][i]||6;gable(r.x,r.z,r.w,r.d,h+.8,true,pk(ROOF));LB.chim.push({x:r.x+r.w*.7,y:h+3,z:r.z+r.d*.4,w:.9,h:2.4,d:.9,c:0x8b4a3a})});
+// 街灯(ガス灯)
+for(let x=122;x<=222;x+=9){if(x>158&&x<182)continue;[[x,16.2],[x,20.0],[x,-22.6],[x,-18.4]].forEach(p=>{LB.lampP.push({x:p[0],y:1.8,z:p[1],w:.16,h:3.6,d:.16,c:0x222222});LB.lampL.push({x:p[0],y:3.9,z:p[1],w:.5,h:.7,d:.5,c:0xfff0b0})})}
+const GB=new THREE.BoxGeometry(1,1,1);
+['body','corn','roof','glass','frame','door','awn','shut','flow','chim','lampP','tab','cha'].forEach(k=>instN(GB,LB[k],k=='body'||k=='roof'));instN(GB,LB.lampL,false);instN(new THREE.CylinderGeometry(.5,.5,1,10),LB.umb.map(q=>({...q})),false);
+sign('🏰 旧市街(ヨーロッパ地区)',170,12,13,11);
+kTowns.push(['old','⛪','旧市街 噴水広場',[170,23]]);
+const nE1=scene.children.length;kAR.dt.obj.push(...scene.children.slice(nE0,nE1));
+// ---- 負荷軽減: 遠いタウンは描画しない
+const dyn=new Set([JR,MS,...FJ.map(f=>f.j),...FJ.map(f=>f.tg)]);
+const LODG=[[kAR.dt.obj,170,18,75,1],[kAR.ht.obj,-170,21,75,1],[scene.children.slice(nA,nP).filter(c=>!dyn.has(c)),282,19,125,1]];
+LODG.forEach(g=>g.push(true));
+setInterval(()=>{LODG.forEach(g=>{const on=Math.hypot(P.x-g[1],P.z-g[2])-g[3]<175;if(on!==g[5]){g[5]=on;g[0].forEach(c=>c.visible=on)}})},400);
+// ---- 毎フレーム
+(function lp(){const ms=Date.now(),t=ms/1000;
+ LINES.forEach(L=>{const s=lineState(L,ms);L.tr.position.set(s.x,0,TZ);
+  ['A','B'].forEach(side=>{const tg=L['tg'+side];if(tg&&Math.floor(t)!=L.lt){tg.userData.set(L.n+' '+(side=='A'?'↓':'↑'),s.st==side&&s.rem>3?'のりば あと'+Math.ceil(s.rem)+'秒':'つぎは '+eta(L,side,ms)+'秒後')}});L.lt=Math.floor(t)});
+ ACARS.forEach((c,i)=>{const k=i%4,br=k<2?[53,117]:[-117,-53],d=((t*c.sp+i*17)%64),east=(i%2==0);const x=east?br[0]+d:br[1]-d;c.g.position.set(x,0,east?-2.6:2.6);c.g.rotation.y=east?Math.PI/2:-Math.PI/2});
+ FJ.forEach(f=>{const s=flightState(f,ms);if(Math.floor(t)!=f.lt){f.lt=Math.floor(t);f.tg.userData.set(f.tg.userData.n||'✈',s.txt)}});
+ MS.position.x=170+Math.sin(t/45)*110;MS.rotation.y=Math.cos(t/45)>0?0:Math.PI;
+ requestAnimationFrame(lp)})();
 })();
 </script>
 </body></html>
